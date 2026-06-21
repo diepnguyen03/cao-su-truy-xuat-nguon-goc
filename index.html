@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Hệ thống Truy xuất Nguồn gốc Cao su — TNSR</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#f4f5f9;font-family:'Be Vietnam Pro',sans-serif;color:#111;min-height:100vh}
+.page{padding:24px 32px 40px;max-width:1540px;margin:0 auto}
+h1{font-size:21px;font-weight:800;text-align:center;letter-spacing:.05em;text-transform:uppercase;margin-bottom:6px;color:#111}
+.subtitle{text-align:center;font-size:12px;color:#888;margin-bottom:20px;font-weight:500}
+
+/* TABS */
+.tabnav{display:flex;gap:4px;padding:10px 20px 0;background:#f4f5f9;border-bottom:2px solid #e4e8f4;margin-bottom:0}
+.tabnav a{font-size:11px;font-weight:600;padding:7px 14px;border-radius:6px 6px 0 0;color:#888;background:#eef0f8;border:1px solid #e4e8f4;border-bottom:none;cursor:pointer;transition:all .12s;text-decoration:none;display:block}
+.tabnav a.on{background:#fff;color:#1a5caa;border-color:#e4e8f4;border-bottom:2px solid #fff;margin-bottom:-2px}
+.tabpage{display:none}.tabpage.on{display:block}
+
+/* CARD */
+.card{background:#fff;border:1px solid #dce0ee;border-radius:12px;overflow:hidden}
+
+/* HEADER ROW */
+.hrow{display:grid;grid-template-columns:60px repeat(5,1fr);border-bottom:2px solid #e4e8f4}
+.hcell{padding:10px 12px;text-align:center;font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#222;display:flex;align-items:center;justify-content:center;gap:6px;border-right:1px solid #e4e8f4}
+.hcell:last-child{border-right:none}
+.hn{color:#fff;font-size:8px;padding:2px 7px;border-radius:10px;letter-spacing:.06em;font-weight:700;flex-shrink:0}
+
+/* MAIN GRID */
+.mgrid{display:grid;grid-template-columns:60px repeat(5,1fr);position:relative;align-items:stretch}
+.mcell{padding:14px 10px;border-right:1px solid #e4e8f4;position:relative;display:flex;flex-direction:column;gap:8px}
+.mcell:last-child{border-right:none}
+.mcell.step-num-col{background:#f9fafd;align-items:center;padding:0}
+
+/* Step number */
+.step-bubble{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff;flex-shrink:0;margin:auto}
+
+/* FLOW ARROW between columns */
+.col-arrow{position:absolute;top:50%;transform:translateY(-50%);font-size:10px;color:#bbb;pointer-events:none;z-index:3}
+
+/* BOX */
+.bx{border:1.5px solid #e0d4f5;border-radius:8px;padding:9px 11px;background:#faf7ff;cursor:pointer;transition:all .14s;display:block;width:100%}
+.bx:hover{background:#f3ecff;transform:translateY(-1px);box-shadow:0 2px 8px rgba(100,60,200,.12)}
+.bx.active{border-color:#7c5cfc!important;background:#ede6ff!important;box-shadow:0 0 0 3px rgba(124,92,252,.15)!important}
+.bx.green{border-color:#80c880;background:#f4fbf0}.bx.green:hover{background:#e8f7e0}
+.bx.green.active{border-color:#2dc98a!important;background:#d8f2e8!important}
+.bx.amber{border-color:#f5c060;background:#fffcf0}.bx.amber:hover{background:#fff8e0}
+.bx.amber.active{border-color:#f5a623!important;background:#fff0cc!important}
+.bx.blue{border-color:#90b8f0;background:#f0f5ff}.bx.blue:hover{background:#e4edff}
+.bx.blue.active{border-color:#3d6ef5!important;background:#dce8ff!important}
+.bx.red{border-color:#f09080;background:#fff5f3}.bx.red:hover{background:#ffe8e4}
+.bx.red.active{border-color:#e84545!important;background:#ffe0dc!important}
+.bx.gray{border-color:#c8ccd8;background:#f8f9fc}.bx.gray:hover{background:#f0f2f8}
+.bx.gray.active{border-color:#888!important;background:#eef0f8!important}
+
+.bn{font-size:11px;font-weight:700;color:#111;line-height:1.3;margin-bottom:2px}
+.bt{font-size:9.5px;font-weight:600;color:#7c5cfc}
+.bx.green .bt{color:#1a9e6c}.bx.amber .bt{color:#c07010}.bx.blue .bt{color:#2050c0}.bx.red .bt{color:#c03030}.bx.gray .bt{color:#555}
+.bs{font-size:9px;color:#999;margin-top:2px;line-height:1.4}
+
+/* BADGE */
+.badge{display:inline-block;font-size:8px;font-weight:700;padding:1px 6px;border-radius:3px;margin-right:3px;margin-top:2px}
+.badge-pk{background:#e0d4f5;color:#5830d8}
+.badge-fk{background:#fff0cc;color:#a06000}
+.badge-auto{background:#e4f7ee;color:#1a6020}
+.badge-req{background:#ffe0dc;color:#b02020}
+.badge-opt{background:#f0f2f8;color:#555}
+
+/* CONNECTOR */
+.harr{display:flex;align-items:center;justify-content:center;padding:2px 0}
+.harr span{font-size:10px;color:#bbb}
+
+/* N8N box */
+.n8n-box{border-left:3px solid #f5a623;background:#fffcf0;border-radius:0 5px 5px 0;padding:6px 9px;font-size:10px;color:#a06000;margin-top:4px}
+.n8n-box strong{font-weight:700}
+
+/* ACTION box */
+.act-box{border-left:3px solid #7c5cfc;background:#f5f0ff;border-radius:0 5px 5px 0;padding:6px 9px;font-size:10px;color:#5830d8;margin-top:4px}
+
+/* LEGEND */
+.legend{padding:8px 20px;background:#fafbfe;border-top:1px solid #eef0f8;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:11px;color:#555}
+
+/* DRAWER */
+.drawer{display:none;border-top:2px solid #7c5cfc;padding:16px 20px 20px;background:#fdf9ff;animation:slideup .16s ease}
+@keyframes slideup{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.dhead{display:flex;align-items:flex-start;gap:10px;margin-bottom:14px}
+.dbadge{font-size:8px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:2px 8px;border-radius:3px;background:#ede6ff;color:#5830d8;border:1px solid #c8a8f8;flex-shrink:0;margin-top:2px}
+.dname{font-size:17px;font-weight:800;color:#111;line-height:1.2}
+.dtech{font-size:11px;color:#7c5cfc;margin-top:2px;font-weight:500}
+.dclose{margin-left:auto;width:26px;height:26px;border-radius:50%;border:1px solid #ddd;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;color:#aaa;flex-shrink:0;flex-shrink:0}
+.dclose:hover{background:#fee;color:#c00}
+.dbody{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}
+.dcol-title{font-size:8px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#bbb;margin-bottom:8px}
+.drow{display:flex;gap:6px;padding:4px 0;border-bottom:1px solid #f0ebff}
+.drow:last-child{border-bottom:none}
+.ddot{width:4px;height:4px;border-radius:50%;background:#7c5cfc;flex-shrink:0;margin-top:5px}
+.dtext{font-size:11px;color:#555;line-height:1.55}
+.field-block{margin-top:2px}
+.field-row{display:flex;align-items:flex-start;gap:6px;padding:4px 0;border-bottom:1px solid #f5f0ff;font-size:11px}
+.field-row:last-child{border-bottom:none}
+.field-name{font-weight:600;color:#222;min-width:170px;flex-shrink:0}
+.field-desc{color:#666;flex:1}
+
+/* TABLES PAGE */
+.dp-page{padding:20px 24px 40px}
+.dp-section{margin-bottom:24px}
+.sec-title{font-size:14px;font-weight:700;color:#222;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid #e4e8f4;display:flex;align-items:center;gap:8px}
+.sec-title .hn2{color:#fff;font-size:9px;padding:2px 9px;border-radius:10px;font-weight:700}
+.tbl-card{border:1px solid #e4e8f4;border-radius:10px;overflow:hidden;margin-bottom:14px}
+.tbl-card-head{padding:9px 14px;font-size:12px;font-weight:700;border-bottom:1px solid #e4e8f4;display:flex;align-items:center;gap:8px}
+.tbl{width:100%;border-collapse:collapse;font-size:11px}
+.tbl th{background:#f8f9fc;padding:7px 12px;text-align:left;font-weight:600;color:#555;border-bottom:1px solid #e4e8f4}
+.tbl td{padding:7px 12px;border-bottom:1px solid #f4f4f8;color:#333;vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:#faf8ff}
+.col-type{color:#888;font-size:10px}
+
+/* STEP labels in flow */
+.step-label{font-size:8px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#bbb;margin-bottom:4px}
+.step-divider{width:100%;height:1px;background:#e8e4f4;margin:6px 0}
+
+/* animated dots overlay */
+#ov{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:visible}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>Hệ thống Truy xuất Nguồn gốc Cao su — TNSR</h1>
+<p class="subtitle">PEFC CoC ST 2002:2020 &amp; Tuân thủ EUDR · Base Table + Base Service + n8n</p>
+
+<div class="tabnav">
+  <a class="on" onclick="switchTab('flow',this)">Luồng dữ liệu</a>
+  <a onclick="switchTab('tables',this)">8 Bảng Base Table</a>
+  <a onclick="switchTab('rules',this)">Logic QT CBKL &amp; n8n</a>
+</div>
+
+<!-- ══════════════ TAB 1: LUỒNG ══════════════ -->
+<div class="tabpage on" id="tab-flow">
+<div class="card" id="flow-card">
+
+<div class="hrow">
+  <div class="hcell" style="background:#f9fafd"><span class="hn" style="background:#888">#</span></div>
+  <div class="hcell"><span class="hn" style="background:#7c5cfc">A</span>Giao nhận</div>
+  <div class="hcell"><span class="hn" style="background:#7c5cfc">B</span>Lưu trữ</div>
+  <div class="hcell"><span class="hn" style="background:#d85a30">C</span>Chế biến + QT CBKL</div>
+  <div class="hcell"><span class="hn" style="background:#d85a30">D</span>Thành phẩm</div>
+  <div class="hcell"><span class="hn" style="background:#ba7517">XK</span>Xuất kho</div>
+</div>
+
+<div class="mgrid" id="mgrid">
+<svg id="ov"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker></defs></svg>
+
+<!-- COL 0: STEP NUMBERS -->
+<div class="mcell step-num-col" style="padding:14px 4px;gap:0">
+  <div style="display:flex;flex-direction:column;height:100%;justify-content:space-around;align-items:center;gap:0;padding:4px 0">
+    <div class="step-bubble" style="background:#7c5cfc">1</div>
+    <div style="flex:1;display:flex;align-items:center;justify-content:center"><div style="width:1px;height:100%;background:#e0d4f5;min-height:20px"></div></div>
+    <div class="step-bubble" style="background:#7c5cfc">2</div>
+    <div style="flex:1;display:flex;align-items:center;justify-content:center"><div style="width:1px;height:100%;background:#e0d4f5;min-height:20px"></div></div>
+    <div class="step-bubble" style="background:#d85a30">3</div>
+    <div style="flex:1;display:flex;align-items:center;justify-content:center"><div style="width:1px;height:100%;background:#f0c8b0;min-height:20px"></div></div>
+    <div class="step-bubble" style="background:#e8a020">4</div>
+    <div style="flex:1;display:flex;align-items:center;justify-content:center"><div style="width:1px;height:100%;background:#f5d890;min-height:20px"></div></div>
+    <div class="step-bubble" style="background:#d85a30">5</div>
+    <div style="flex:1;display:flex;align-items:center;justify-content:center"><div style="width:1px;height:100%;background:#f0c8b0;min-height:20px"></div></div>
+    <div class="step-bubble" style="background:#ba7517">6</div>
+  </div>
+</div>
+
+<!-- COL 1: MÃ A -->
+<div class="mcell">
+  <div class="step-label">Quy trình 1</div>
+  <div class="bx" id="bx-a1" onclick="pick('a1')">
+    <div class="bn">Tạo phiếu cân giao nhận</div>
+    <div class="bt">Base Service · Nhân viên cân</div>
+    <div class="bs">Điền ngày + STT phiếu cân → ghép Mã A: YYYYMMDDXX</div>
+  </div>
+  <div class="step-divider"></div>
+  <div class="step-label">Bảng lưu trữ</div>
+  <div class="bx green" id="bx-ta" onclick="pick('ta')">
+    <div class="bn">Bảng Mã A</div>
+    <div class="bt">Base Table</div>
+    <div class="bs">15 cột · Trạng thái: Chờ gom lô</div>
+  </div>
+  <div class="n8n-box"><strong>n8n:</strong> Không cần — Service ghi thẳng vào Table</div>
+</div>
+
+<!-- COL 2: MÃ B -->
+<div class="mcell">
+  <div class="step-label">Quy trình 2 — Bước 1</div>
+  <div class="bx" id="bx-b1" onclick="pick('b1')">
+    <div class="bn">Tạo thông tin lô lưu trữ</div>
+    <div class="bt">Base Service · Quản lý kho</div>
+    <div class="bs">Điền năm (YY) + STT → ghép Mã B: B-YYXXXX</div>
+  </div>
+  <div class="step-label" style="margin-top:4px">Bước 2</div>
+  <div class="bx" id="bx-b2" onclick="pick('b2')">
+    <div class="bn">Chọn Mã A vào lô</div>
+    <div class="bt">Custom table · chỉ Mã A "Chờ gom lô"</div>
+    <div class="bs">Hiện KL quy khô tồn theo từng Mã A</div>
+  </div>
+  <div class="step-divider"></div>
+  <div class="step-label">Bảng lưu trữ</div>
+  <div class="bx green" id="bx-tb" onclick="pick('tb')">
+    <div class="bn">Bảng Mã B</div>
+    <div class="bt">Base Table</div>
+    <div class="bs">11 cột · Theo dõi KL tồn</div>
+  </div>
+  <div class="n8n-box"><strong>n8n:</strong> Cập nhật Mã A → "Đã gom", điền Ma_B_Gan_Vao</div>
+</div>
+
+<!-- COL 3: MÃ C + QT CBKL -->
+<div class="mcell">
+  <div class="step-label">Quy trình 3 — Bước 1</div>
+  <div class="bx red" id="bx-c1" onclick="pick('c1')">
+    <div class="bn">Tạo lệnh chế biến</div>
+    <div class="bt">Base Service · Quản lý SX</div>
+    <div class="bs">Điền ngày chế biến → ghép Mã C: CBYYMMDD</div>
+  </div>
+  <div class="step-label" style="margin-top:4px">Bước 2</div>
+  <div class="bx red" id="bx-c2" onclick="pick('c2')">
+    <div class="bn">Chọn Mã B + KL cần dùng</div>
+    <div class="bt">Custom table · chỉ Mã B "Còn tồn"</div>
+    <div class="bs">Điền KL từng lô, có thể lấy một phần</div>
+  </div>
+  <div class="step-label" style="margin-top:4px">Bước 3 — QT CBKL</div>
+  <div class="bx amber" id="bx-cbkl" onclick="pick('cbkl')">
+    <div class="bn">QT CBKL — Xác nhận kết quả</div>
+    <div class="bt">Nhân viên tự làm cân bằng ở ngoài trước</div>
+    <div class="bs">Chọn hướng xử lý: không cần CB hay cần CB</div>
+  </div>
+  <div class="step-label" style="margin-top:4px">Bước 4</div>
+  <div class="bx amber" id="bx-cbklb" onclick="pick('cbklb')">
+    <div class="bn">Điền thông tin điều chỉnh</div>
+    <div class="bt">Tùy hướng đã chọn ở Bước 3</div>
+    <div class="bs">Trạng thái QT CBKL → "Đã cân bằng"</div>
+  </div>
+  <div class="step-divider"></div>
+  <div class="step-label">Bảng lưu trữ</div>
+  <div class="bx green" id="bx-tc" onclick="pick('tc')">
+    <div class="bn">Bảng Mã C</div>
+    <div class="bt">Base Table</div>
+    <div class="bs">11 cột · Trạng thái QT CBKL</div>
+  </div>
+  <div class="bx gray" id="bx-tbc" onclick="pick('tbc')">
+    <div class="bn">Bảng Mapping B→C</div>
+    <div class="bt">Base Table · Join table</div>
+    <div class="bs">5 cột · KL chỉ định từng lô B</div>
+  </div>
+  <div class="n8n-box"><strong>n8n:</strong> Trừ KL_Ton Mã B · Tổng hợp Plot_IDs · Xử lý QT CBKL</div>
+</div>
+
+<!-- COL 4: MÃ D -->
+<div class="mcell">
+  <div class="step-label">Quy trình 4</div>
+  <div class="bx red" id="bx-d1" onclick="pick('d1')">
+    <div class="bn">Tạo phiếu nhập kho TP</div>
+    <div class="bt">Base Service · Thủ kho</div>
+    <div class="bs">Chỉ mở khi QT CBKL = "Đã cân bằng"</div>
+  </div>
+  <div style="font-size:10px;color:#aaa;padding:4px 2px;text-align:center">↓ Hầu hết tự động</div>
+  <div class="bx amber" id="bx-d2" onclick="pick('d2')">
+    <div class="bn">Chọn Mã C nguồn</div>
+    <div class="bt">Select · chỉ Mã C "Đã cân bằng"</div>
+    <div class="bs">Mã D, KL, Plot_IDs tự kế thừa từ Mã C</div>
+  </div>
+  <div class="step-divider"></div>
+  <div class="step-label">Bảng lưu trữ</div>
+  <div class="bx green" id="bx-td" onclick="pick('td')">
+    <div class="bn">Bảng Mã D</div>
+    <div class="bt">Base Table</div>
+    <div class="bs">12 cột · Theo dõi KL tồn TP</div>
+  </div>
+  <div class="n8n-box"><strong>n8n:</strong> Copy Plot_IDs từ C · Cộng KL điều chỉnh QT CBKL nếu output &lt; input &gt; 3%</div>
+</div>
+
+<!-- COL 5: XUẤT KHO -->
+<div class="mcell">
+  <div class="step-label">Quy trình 5 — Bước 1</div>
+  <div class="bx amber" id="bx-xk1" onclick="pick('xk1')">
+    <div class="bn">Tạo phiếu xuất kho</div>
+    <div class="bt">Base Service · Thủ kho + KD</div>
+    <div class="bs">Điền STT → ghép Mã XK: XK_XXX · Khách hàng, đơn hàng, DDS EUDR</div>
+  </div>
+  <div class="step-label" style="margin-top:4px">Bước 2</div>
+  <div class="bx amber" id="bx-xk2" onclick="pick('xk2')">
+    <div class="bn">Chọn Mã D + KL xuất</div>
+    <div class="bt">Custom table · chỉ Mã D "Còn tồn"</div>
+    <div class="bs">Điền KL xuất từng lô D · Có thể xuất một phần</div>
+  </div>
+  <div class="step-divider"></div>
+  <div class="step-label">Bảng lưu trữ</div>
+  <div class="bx green" id="bx-txk" onclick="pick('txk')">
+    <div class="bn">Bảng Xuất Kho</div>
+    <div class="bt">Base Table</div>
+    <div class="bs">14 cột · Plot_IDs tổng hợp</div>
+  </div>
+  <div class="bx gray" id="bx-tdxk" onclick="pick('tdxk')">
+    <div class="bn">Bảng Mapping D→XK</div>
+    <div class="bt">Base Table · Join table</div>
+    <div class="bs">5 cột · KL xuất từng lô D</div>
+  </div>
+  <div class="n8n-box"><strong>n8n:</strong> Trừ KL_Ton Mã D · Tổng hợp Plot_IDs cho lô hàng xuất</div>
+</div>
+</div><!-- /mgrid -->
+
+<!-- TRUY XUẤT NGƯỢC -->
+<div style="background:#f0faf5;border-top:1.5px dashed #80c880;padding:10px 20px;display:flex;align-items:center;gap:12px">
+  <span style="font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#1a9e6c;background:#d0f2e4;padding:2px 8px;border-radius:10px;flex-shrink:0">Truy xuất ngược</span>
+  <span style="font-size:11px;color:#1a6040">Nhập <strong>Mã XK</strong> hoặc <strong>Mã D</strong> → tra ngược qua <strong>Mapping D→XK → Mã D → Mã C → Mapping B→C → Mã B → Mã A → Plot_ID</strong> → hiện toàn bộ chuỗi hành trình sản phẩm kèm tọa độ GPS lô đất gốc</span>
+  <span style="margin-left:auto;font-size:10px;color:#aaa;white-space:nowrap">PEFC CoC · EUDR DDS</span>
+</div>
+
+<div class="legend">
+  <span style="font-size:10px;font-weight:700;color:#aaa;letter-spacing:.08em;text-transform:uppercase">Chú thích</span>
+  <div class="leg-item"><span style="width:10px;height:10px;border-radius:50%;background:#7c5cfc;display:inline-block"></span>Quy trình Mã A &amp; B</div>
+  <div class="leg-item"><span style="width:10px;height:10px;border-radius:50%;background:#d85a30;display:inline-block"></span>Quy trình Mã C &amp; D</div>
+  <div class="leg-item"><span style="width:10px;height:10px;border-radius:50%;background:#ba7517;display:inline-block"></span>Quy trình Xuất Kho</div>
+  <div class="leg-item"><span style="padding:1px 6px;border:1px solid #c8a8f8;border-radius:3px;font-size:9px;font-weight:700;color:#5830d8;background:#ede6ff">Tím</span>Nhập liệu thủ công</div>
+  <div class="leg-item"><span style="padding:1px 6px;border:1px solid #f5c060;border-radius:3px;font-size:9px;font-weight:700;color:#a06000;background:#fffcf0">Vàng</span>QT CBKL &amp; xác nhận</div>
+  <div class="leg-item"><span style="padding:1px 6px;border:1px solid #80c880;border-radius:3px;font-size:9px;font-weight:700;color:#1a6020;background:#f4fbf0">Xanh</span>Bảng Base Table</div>
+  <span style="margin-left:auto;font-size:10px;color:#bbb;font-style:italic">Click vào các ô để xem chi tiết</span>
+</div>
+
+<!-- DRAWER -->
+<div class="drawer" id="drawer">
+  <div class="dhead">
+    <div class="dbadge" id="db"></div>
+    <div><div class="dname" id="dn"></div><div class="dtech" id="dt"></div></div>
+    <div class="dclose" onclick="closeDrawer()">✕</div>
+  </div>
+  <div class="dbody" id="dd"></div>
+</div>
+
+</div><!-- /card -->
+</div><!-- /tab-flow -->
+
+<!-- ══════════════ TAB 2: BẢNG ══════════════ -->
+<div class="tabpage" id="tab-tables">
+<div class="dp-page">
+
+<div class="dp-section">
+  <div class="sec-title"><span class="hn2" style="background:#3d6ef5">Master</span>Bảng 1 — Plot_ID (Master data lô đất)</div>
+  <div class="tbl-card">
+    <div class="tbl-card-head" style="background:#f0f5ff;border-color:#c8d8f8"><span style="color:#2050c0">📍</span> <span>Dữ liệu nền, nhập một lần. Mỗi Tổ quản lý nhiều lô đất. Chọn Tổ khi tạo Mã A → hệ thống tự lookup Plot_IDs.</span></div>
+    <table class="tbl"><thead><tr><th>Tên cột</th><th>Kiểu dữ liệu</th><th>Loại</th><th>Mô tả</th></tr></thead><tbody>
+      <tr><td><strong>Plot_ID</strong></td><td class="col-type">Text</td><td><span class="badge badge-pk">PK</span></td><td>Mã lô đất duy nhất. Ví dụ: PLOT001, PLOT_A02</td></tr>
+      <tr><td>To_So</td><td class="col-type">Text</td><td><span class="badge badge-req">Bắt buộc</span></td><td>Mã Tổ quản lý. Ví dụ: T01 – T10</td></tr>
+      <tr><td>Ten_To</td><td class="col-type">Text</td><td><span class="badge badge-req">Bắt buộc</span></td><td>Tên đầy đủ của Tổ sản xuất</td></tr>
+      <tr><td>Kinh_Do</td><td class="col-type">Number (decimal)</td><td><span class="badge badge-req">Bắt buộc</span></td><td>Kinh độ GPS của lô đất (EUDR)</td></tr>
+      <tr><td>Vi_Do</td><td class="col-type">Number (decimal)</td><td><span class="badge badge-req">Bắt buộc</span></td><td>Vĩ độ GPS của lô đất (EUDR)</td></tr>
+      <tr><td>Dien_Tich_Ha</td><td class="col-type">Number (decimal)</td><td><span class="badge badge-req">Bắt buộc</span></td><td>Diện tích lô đất (hecta)</td></tr>
+      <tr><td>Nam_Trong</td><td class="col-type">Number (integer)</td><td><span class="badge badge-req">Bắt buộc</span></td><td>Năm trồng — từ 2012 theo yêu cầu EUDR</td></tr>
+      <tr><td>Nam_Bat_Dau_Khai_Thac</td><td class="col-type">Number (integer)</td><td><span class="badge badge-req">Bắt buộc</span></td><td>Năm bắt đầu khai thác thực tế</td></tr>
+      <tr><td>Tinh_Trang_Khai_Thac</td><td class="col-type">Select</td><td><span class="badge badge-req">Bắt buộc</span></td><td>Đang khai thác / Tạm dừng / Ngừng</td></tr>
+      <tr><td>Bang_Chung_Phap_Ly</td><td class="col-type">Text / File link</td><td><span class="badge badge-opt">Tùy chọn</span></td><td>Số giấy tờ pháp lý hoặc link file đính kèm</td></tr>
+      <tr><td>Cam_Ket_Khong_Pha_Rung</td><td class="col-type">Checkbox</td><td><span class="badge badge-req">Bắt buộc</span></td><td>Xác nhận không gây phá rừng sau 31/12/2020</td></tr>
+      <tr><td>Ghi_Chu</td><td class="col-type">Text (long)</td><td><span class="badge badge-opt">Tùy chọn</span></td><td>Ghi chú thêm</td></tr>
+    </tbody></table>
+  </div>
+</div>
+
+<div class="dp-section">
+  <div class="sec-title"><span class="hn2" style="background:#7c5cfc">A</span>Bảng 2 — Mã A (Giao nhận nguyên liệu)</div>
+  <div class="tbl-card">
+    <div class="tbl-card-head" style="background:#f8f5ff;border-color:#c8a8f8"><span>Tạo mỗi lần cân nhận mủ từ một Tổ. Tự động sinh mã YYYYMMDDXX.</span></div>
+    <table class="tbl"><thead><tr><th>Tên cột</th><th>Kiểu dữ liệu</th><th>Loại</th><th>Mô tả</th></tr></thead><tbody>
+      <tr><td><strong>Ma_A</strong></td><td class="col-type">Text</td><td><span class="badge badge-pk">PK</span></td><td>Mã giao nhận tự sinh. Ví dụ: 2025050101</td></tr>
+      <tr><td>Ngay_Giao_Nhan</td><td class="col-type">Date</td><td><span class="badge badge-req">Bắt buộc</span></td><td>Ngày giờ cân nhận mủ thực tế</td></tr>
+      <tr><td>To_So</td><td class="col-type">Text (FK)</td><td><span class="badge badge-fk">FK → Plot_ID</span></td><td>Chọn Tổ → hệ thống tự lookup Plot_IDs</td></tr>
+      <tr><td>Plot_IDs</td><td class="col-type">Text (long)</td><td><span class="badge badge-auto">Tự động</span></td><td>Danh sách Plot_ID của Tổ, phân cách dấu phẩy</td></tr>
+      <tr><td>KL_Thuc_Kg</td><td class="col-type">Number (decimal)</td><td><span class="badge badge-req">Bắt buộc</span></td><td>Khối lượng thực tế trên cân (kg)</td></tr>
+      <tr><td>DRC_Phan_Tram</td><td class="col-type">Number (decimal)</td><td><span class="badge badge-req">Bắt buộc</span></td><td>Tỷ lệ mủ khô DRC (%). Mặc định 85</td></tr>
+      <tr><td>KL_Quy_Kho_Kg</td><td class="col-type">Number (decimal)</td><td><span class="badge badge-auto">Tự động</span></td><td>KL thực × DRC% — tự tính</td></tr>
+      <tr><td>Loai_Mu</td><td class="col-type">Select</td><td><span class="badge badge-req">Bắt buộc</span></td><td>Mủ đông chén / Mủ dây / Mủ tạp</td></tr>
+      <tr><td>Chat_Kich_Thich</td><td class="col-type">Checkbox</td><td><span class="badge badge-req">Bắt buộc</span></td><td>Có / Không sử dụng chất kích thích</td></tr>
+      <tr><td>Nguoi_Giao</td><td class="col-type">Text</td><td><span class="badge badge-req">Bắt buộc</span></td><td>Tên tổ trưởng hoặc người giao mủ</td></tr>
+      <tr><td>Nguoi_Nhan</td><td class="col-type">Text</td><td><span class="badge badge-req">Bắt buộc</span></td><td>Tên nhân viên tiếp nhận tại trạm cân</td></tr>
+      <tr><td>Ma_B_Gan_Vao</td><td class="col-type">Text (FK)</td><td><span class="badge badge-fk">FK → Mã B</span></td><td>Điền khi Mã A được gom vào Mã B (n8n cập nhật)</td></tr>
+      <tr><td>Trang_Thai</td><td class="col-type">Select</td><td><span class="badge badge-auto">Tự động</span></td><td>Chờ gom lô / Đã gom vào Mã B</td></tr>
+      <tr><td>Nguon_Goc</td><td class="col-type">Select</td><td><span class="badge badge-req">Bắt buộc</span></td><td>Nội bộ (T01–T10) / Best Royal — BR (giai đoạn sau)</td></tr>
+      <tr><td>Ghi_Chu</td><td class="col-type">Text (long)</td><td><span class="badge badge-opt">Tùy chọn</span></td><td>Ghi chú thêm</td></tr>
+    </tbody></table>
+  </div>
+</div>
+
+<div class="dp-section">
+  <div class="sec-title"><span class="hn2" style="background:#7c5cfc">B</span>Bảng 3 — Mã B (Lưu trữ nguyên liệu)</div>
+  <div class="tbl-card">
+    <div class="tbl-card-head" style="background:#f8f5ff;border-color:#c8a8f8"><span>Gom nhiều Mã A thành một lô kho. KL_Ton tự cập nhật khi có Mã C dùng lô này.</span></div>
+    <table class="tbl"><thead><tr><th>Tên cột</th><th>Kiểu dữ liệu</th><th>Loại</th><th>Mô tả</th></tr></thead><tbody>
+      <tr><td><strong>Ma_B</strong></td><td class="col-type">Text</td><td><span class="badge badge-pk">PK</span></td><td>Mã lô lưu trữ. Ví dụ: B-250001</td></tr>
+      <tr><td>Ngay_Gom_Lo</td><td class="col-type">Date</td><td><span class="badge badge-req">Bắt buộc</span></td><td>Ngày chốt gom lô đưa vào kho</td></tr>
+      <tr><td>Khu_Vuc_Luu_Tru</td><td class="col-type">Text</td><td><span class="badge badge-req">Bắt buộc</span></td><td>Tên/ký hiệu khu vực kho lưu trữ</td></tr>
+      <tr><td>Ma_A_List</td><td class="col-type">Text (long)</td><td><span class="badge badge-req">Bắt buộc</span></td><td>Danh sách Mã A được gom, phân cách dấu phẩy</td></tr>
+      <tr><td>Plot_IDs</td><td class="col-type">Text (long)</td><td><span class="badge badge-auto">Tự động</span></td><td>Tổng hợp Plot_IDs từ tất cả Mã A, không trùng lặp</td></tr>
+      <tr><td>KL_Nhap_Kg</td><td class="col-type">Number (decimal)</td><td><span class="badge badge-auto">Tự động</span></td><td>Tổng KL quy khô từ các Mã A — n8n tổng hợp</td></tr>
+      <tr><td>KL_Da_Dung_Kg</td><td class="col-type">Number (decimal)</td><td><span class="badge badge-auto">Tự động</span></td><td>Tổng KL đã chỉ định cho Mã C — n8n cộng dần</td></tr>
+      <tr><td>KL_Dieu_Chinh_CBKL_Kg</td><td class="col-type">Number (decimal)</td><td><span class="badge badge-auto">Tự động</span></td><td>Phần cộng ngược từ QT CBKL khi output &gt; input &gt; 3%</td></tr>
+      <tr><td>KL_Ton_Kg</td><td class="col-type">Number (decimal)</td><td><span class="badge badge-auto">Tự động</span></td><td>KL_Nhap − KL_Da_Dung + KL_Dieu_Chinh — n8n cập nhật</td></tr>
+      <tr><td>Trang_Thai</td><td class="col-type">Select</td><td><span class="badge badge-auto">Tự động</span></td><td>Còn tồn / Đã dùng hết (khi KL_Ton = 0)</td></tr>
+      <tr><td>Nguoi_Phu_Trach</td><td class="col-type">Text</td><td><span class="badge badge-req">Bắt buộc</span></td><td>Người quản lý kho phê duyệt gom lô</td></tr>
+    </tbody></table>
+  </div>
+</div>
+
+<div class="dp-section">
+  <div class="sec-title"><span class="hn2" style="background:#888">Map</span>Bảng 4 — Mapping B→C (Join table)</div>
+  <div class="tbl-card">
+    <div class="tbl-card-head" style="background:#f8f9fc;border-color:#c8ccd8"><span>Quan hệ nhiều-nhiều B→C. Mỗi dòng = một lô B được dùng cho một lô C với KL cụ thể. n8n đọc để trừ tồn kho.</span></div>
+    <table class="tbl"><thead><tr><th>Tên cột</th><th>Kiểu dữ liệu</th><th>Loại</th><th>Mô tả</th></tr></thead><tbody>
+      <tr><td><strong>ID</strong></td><td class="col-type">Auto increment</td><td><span class="badge badge-pk">PK</span></td><td>ID tự tăng</td></tr>
+      <tr><td>Ma_C</td><td class="col-type">Text (FK)</td><td><span class="badge badge-fk">FK → Mã C</span></td><td>Mã lô chế biến sử dụng nguyên liệu</td></tr>
+      <tr><td>Ma_B</td><td class="col-type">Text (FK)</td><td><span class="badge badge-fk">FK → Mã B</span></td><td>Mã lô lưu trữ được lấy nguyên liệu</td></tr>
+      <tr><td>KL_Chi_Dinh_Kg</td><td class="col-type">Number (decimal)</td><td><span class="badge badge-req">Bắt buộc</span></td><td>KL thực tế lấy từ lô B này — có thể nhỏ hơn KL_Ton</td></tr>
+      <tr><td>Ghi_Chu</td><td class="col-type">Text</td><td><span class="badge badge-opt">Tùy chọn</span></td><td>Ví dụ: "Lấy hết lô" / "Còn lại 50kg"</td></tr>
+    </tbody></table>
+  </div>
+</div>
+
+<div class="dp-section">
+  <div class="sec-title"><span class="hn2" style="background:#d85a30">C</span>Bảng 5 — Mã C (Lô chế biến)</div>
+  <div class="tbl-card">
+    <div class="tbl-card-head" style="background:#fff5f3;border-color:#f0c0b0"><span>Tạo khi có lệnh sản xuất. Chứa kết quả QT CBKL cân bằng khối lượng.</span></div>
+    <table class="tbl"><thead><tr><th>Tên cột</th><th>Kiểu dữ liệu</th><th>Loại</th><th>Mô tả</th></tr></thead><tbody>
+      <tr><td><strong>Ma_C</strong></td><td class="col-type">Text</td><td><span class="badge badge-pk">PK</span></td><td>Mã lô chế biến. Ví dụ: CB250501</td></tr>
+      <tr><td>Ngay_Che_Bien</td><td class="col-type">Date</td><td><span class="badge badge-req">Bắt buộc</span></td><td>Ngày thực hiện chế biến</td></tr>
+      <tr><td>Loai_San_Pham</td><td class="col-type">Select</td><td><span class="badge badge-req">Bắt buộc</span></td><td>CSR10 / CSR20</td></tr>
+      <tr><td>KL_Dau_Vao_DRC_Kg</td><td class="col-type">Number (decimal)</td><td><span class="badge badge-auto">Tự động</span></td><td>Tổng KL từ Mapping B→C, đã quy đổi DRC — n8n tổng hợp</td></tr>
+      <tr><td>KL_Thanh_Pham_Thuc_Te_Kg</td><td class="col-type">Number (decimal)</td><td><span class="badge badge-req">Bắt buộc</span></td><td>KL thực tế sau chế biến — nhân viên nhập ở bước QT CBKL</td></tr>
+      <tr><td>Chenh_Lech_Kg</td><td class="col-type">Number (decimal)</td><td><span class="badge badge-auto">Tự động</span></td><td>KL_Thanh_Pham − KL_Dau_Vao_DRC — tự tính</td></tr>
+      <tr><td>Ty_Le_Chenh_Lech_Pct</td><td class="col-type">Number (decimal)</td><td><span class="badge badge-auto">Tự động</span></td><td>Chenh_Lech / KL_Dau_Vao × 100 — tự tính</td></tr>
+      <tr><td>Trang_Thai_CBKL</td><td class="col-type">Select</td><td><span class="badge badge-auto">Tự động</span></td><td>Chờ cân bằng / Đã cân bằng / Trong ngưỡng</td></tr>
+      <tr><td>Plot_IDs</td><td class="col-type">Text (long)</td><td><span class="badge badge-auto">Tự động</span></td><td>Tổng hợp không trùng từ tất cả Mã B đầu vào — n8n</td></tr>
+      <tr><td>Nguoi_Phu_Trach_CB</td><td class="col-type">Text</td><td><span class="badge badge-req">Bắt buộc</span></td><td>Người phụ trách lô chế biến</td></tr>
+      <tr><td>Ghi_Chu</td><td class="col-type">Text (long)</td><td><span class="badge badge-opt">Tùy chọn</span></td><td>Ghi chú lý do chênh lệch nếu vượt ngưỡng 3%</td></tr>
+    </tbody></table>
+  </div>
+</div>
+
+<div class="dp-section">
+  <div class="sec-title"><span class="hn2" style="background:#d85a30">D</span>Bảng 6 — Mã D (Thành phẩm)</div>
+  <div class="tbl-card">
+    <div class="tbl-card-head" style="background:#fff5f3;border-color:#f0c0b0"><span>Tạo sau khi QT CBKL = "Đã cân bằng". Kế thừa toàn bộ Plot_IDs từ Mã C. Theo dõi tồn kho thành phẩm.</span></div>
+    <table class="tbl"><thead><tr><th>Tên cột</th><th>Kiểu dữ liệu</th><th>Loại</th><th>Mô tả</th></tr></thead><tbody>
+      <tr><td><strong>Ma_D</strong></td><td class="col-type">Text</td><td><span class="badge badge-pk">PK</span></td><td>Mã thành phẩm. Ví dụ: TP-CB250501</td></tr>
+      <tr><td>Ma_C_Nguon</td><td class="col-type">Text (FK)</td><td><span class="badge badge-fk">FK → Mã C</span></td><td>Mã lô chế biến tạo ra thành phẩm này</td></tr>
+      <tr><td>Loai_San_Pham</td><td class="col-type">Select</td><td><span class="badge badge-auto">Tự động</span></td><td>Kế thừa từ Mã C: CSR10 / CSR20</td></tr>
+      <tr><td>Ngay_Nhap_Kho</td><td class="col-type">Date</td><td><span class="badge badge-req">Bắt buộc</span></td><td>Ngày nhập kho thành phẩm thực tế</td></tr>
+      <tr><td>Vi_Tri_Kho</td><td class="col-type">Text</td><td><span class="badge badge-req">Bắt buộc</span></td><td>Vị trí kho. Mặc định: KHO_GIA_CONG</td></tr>
+      <tr><td>KL_Nhap_Kho_Kg</td><td class="col-type">Number (decimal)</td><td><span class="badge badge-auto">Tự động</span></td><td>KL thực tế từ QT CBKL + KL_Dieu_Chinh nếu output &lt; input &gt; 3%</td></tr>
+      <tr><td>KL_Dieu_Chinh_CBKL_Kg</td><td class="col-type">Number (decimal)</td><td><span class="badge badge-auto">Tự động</span></td><td>Phần cộng từ QT CBKL khi output &lt; input &gt; 3% — n8n điền</td></tr>
+      <tr><td>KL_Da_Xuat_Kg</td><td class="col-type">Number (decimal)</td><td><span class="badge badge-auto">Tự động</span></td><td>Tổng KL đã xuất qua các lần xuất kho — n8n cộng dần</td></tr>
+      <tr><td>KL_Ton_Kg</td><td class="col-type">Number (decimal)</td><td><span class="badge badge-auto">Tự động</span></td><td>KL_Nhap_Kho − KL_Da_Xuat — n8n cập nhật</td></tr>
+      <tr><td>Plot_IDs</td><td class="col-type">Text (long)</td><td><span class="badge badge-auto">Tự động</span></td><td>Kế thừa từ Mã C — n8n copy khi tạo Mã D</td></tr>
+      <tr><td>Trang_Thai_PEFC</td><td class="col-type">Select</td><td><span class="badge badge-auto">Tự động</span></td><td>Mặc định: PEFC Controlled Sources</td></tr>
+      <tr><td>Trang_Thai</td><td class="col-type">Select</td><td><span class="badge badge-auto">Tự động</span></td><td>Còn tồn / Đã xuất hết</td></tr>
+    </tbody></table>
+  </div>
+</div>
+
+<div class="dp-section">
+  <div class="sec-title"><span class="hn2" style="background:#ba7517">XK</span>Bảng 7 — Xuất Kho (Mã XK)</div>
+  <div class="tbl-card">
+    <div class="tbl-card-head" style="background:#fffcf0;border-color:#f0d880"><span>Điểm bắt đầu của truy xuất ngược. Tổng hợp Plot_IDs toàn bộ lô hàng xuất.</span></div>
+    <table class="tbl"><thead><tr><th>Tên cột</th><th>Kiểu dữ liệu</th><th>Loại</th><th>Mô tả</th></tr></thead><tbody>
+      <tr><td><strong>Ma_XK</strong></td><td class="col-type">Text</td><td><span class="badge badge-pk">PK</span></td><td>Mã xuất kho. Ví dụ: XK_001</td></tr>
+      <tr><td>Ngay_Xuat</td><td class="col-type">Date</td><td><span class="badge badge-req">Bắt buộc</span></td><td>Ngày xuất kho thực tế</td></tr>
+      <tr><td>Khach_Hang</td><td class="col-type">Text</td><td><span class="badge badge-req">Bắt buộc</span></td><td>Tên khách hàng nhận hàng</td></tr>
+      <tr><td>So_Don_Hang</td><td class="col-type">Text</td><td><span class="badge badge-req">Bắt buộc</span></td><td>Số hợp đồng / đơn hàng</td></tr>
+      <tr><td>So_Invoice</td><td class="col-type">Text</td><td><span class="badge badge-req">Bắt buộc</span></td><td>Số invoice xuất khẩu</td></tr>
+      <tr><td>Ngay_Invoice</td><td class="col-type">Date</td><td><span class="badge badge-req">Bắt buộc</span></td><td>Ngày invoice</td></tr>
+      <tr><td>KL_Tong_Xuat_Kg</td><td class="col-type">Number (decimal)</td><td><span class="badge badge-auto">Tự động</span></td><td>Tổng KL xuất — n8n tổng hợp từ Mapping D→XK</td></tr>
+      <tr><td>Ma_DDS_EUDR</td><td class="col-type">Text</td><td><span class="badge badge-req">Bắt buộc</span></td><td>Mã tham chiếu báo cáo thẩm định EUDR</td></tr>
+      <tr><td>Plot_IDs_Tong_Hop</td><td class="col-type">Text (long)</td><td><span class="badge badge-auto">Tự động</span></td><td>Tổng hợp không trùng từ tất cả Mã D xuất — n8n</td></tr>
+      <tr><td>Cong_Bo_PEFC</td><td class="col-type">Text</td><td><span class="badge badge-auto">Tự động</span></td><td>Mặc định: "PEFC Controlled Sources"</td></tr>
+      <tr><td>Ma_CoC_PEFC</td><td class="col-type">Text</td><td><span class="badge badge-req">Bắt buộc</span></td><td>Số giấy phép PEFC CoC của công ty</td></tr>
+      <tr><td>Nguoi_Xuat_Hang</td><td class="col-type">Text</td><td><span class="badge badge-req">Bắt buộc</span></td><td>Thủ kho xác nhận xuất</td></tr>
+      <tr><td>Ghi_Chu</td><td class="col-type">Text (long)</td><td><span class="badge badge-opt">Tùy chọn</span></td><td>Ghi chú thêm</td></tr>
+    </tbody></table>
+  </div>
+</div>
+
+<div class="dp-section">
+  <div class="sec-title"><span class="hn2" style="background:#888">Map</span>Bảng 8 — Mapping D→XK (Join table)</div>
+  <div class="tbl-card">
+    <div class="tbl-card-head" style="background:#f8f9fc;border-color:#c8ccd8"><span>Quan hệ nhiều-nhiều D→XK. Mỗi dòng = một lô D được xuất trong một lần XK với KL cụ thể.</span></div>
+    <table class="tbl"><thead><tr><th>Tên cột</th><th>Kiểu dữ liệu</th><th>Loại</th><th>Mô tả</th></tr></thead><tbody>
+      <tr><td><strong>ID</strong></td><td class="col-type">Auto increment</td><td><span class="badge badge-pk">PK</span></td><td>ID tự tăng</td></tr>
+      <tr><td>Ma_XK</td><td class="col-type">Text (FK)</td><td><span class="badge badge-fk">FK → Xuất Kho</span></td><td>Mã xuất kho chứa lô thành phẩm này</td></tr>
+      <tr><td>Ma_D</td><td class="col-type">Text (FK)</td><td><span class="badge badge-fk">FK → Mã D</span></td><td>Mã lô thành phẩm được xuất</td></tr>
+      <tr><td>KL_Xuat_Kg</td><td class="col-type">Number (decimal)</td><td><span class="badge badge-req">Bắt buộc</span></td><td>KL xuất từ lô D này (kg) — có thể nhỏ hơn KL_Ton</td></tr>
+      <tr><td>Ghi_Chu</td><td class="col-type">Text</td><td><span class="badge badge-opt">Tùy chọn</span></td><td>Ghi chú nếu xuất một phần lô</td></tr>
+    </tbody></table>
+  </div>
+</div>
+
+<div style="padding:10px 0 4px;border-top:1px solid #e8e4f4;margin-top:8px;display:flex;gap:16px;flex-wrap:wrap">
+  <span style="font-size:10px;font-weight:700;color:#aaa;letter-spacing:.08em;text-transform:uppercase">Chú thích</span>
+  <span class="leg-item"><span class="badge badge-pk">PK</span> Khóa chính</span>
+  <span class="leg-item"><span class="badge badge-fk">FK</span> Khóa ngoại</span>
+  <span class="leg-item"><span class="badge badge-auto">Tự động</span> Hệ thống/n8n tính</span>
+  <span class="leg-item"><span class="badge badge-req">Bắt buộc</span> Nhân viên nhập</span>
+  <span class="leg-item"><span class="badge badge-opt">Tùy chọn</span> Không bắt buộc</span>
+</div>
+</div>
+</div>
+
+<!-- ══════════════ TAB 3: LOGIC QT CBKL & N8N ══════════════ -->
+<div class="tabpage" id="tab-rules">
+<div class="dp-page">
+
+<div class="dp-section">
+  <div class="sec-title"><span class="hn2" style="background:#e8a020">QT CBKL</span>Logic Cân bằng Khối lượng</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+    <div style="border:1.5px solid #e0d4f5;border-radius:10px;padding:14px 16px;background:#faf7ff">
+      <div style="font-size:12px;font-weight:700;color:#5830d8;margin-bottom:10px">Công thức tính</div>
+      <div style="background:#ede6ff;border-radius:6px;padding:10px 12px;font-size:11px;font-family:monospace;line-height:1.8;color:#3a1a8a">
+        Chenh_Lech = KL_Thanh_Pham_Thuc_Te − KL_Dau_Vao_DRC<br>
+        Ty_Le = Chenh_Lech / KL_Dau_Vao_DRC × 100 (%)
+      </div>
+      <div style="margin-top:10px;font-size:11px;color:#888">Bước QT CBKL bắt buộc với <strong>mọi</strong> lô chế biến trước khi tạo Mã D.</div>
+    </div>
+    <div style="border:1.5px solid #e0d4f5;border-radius:10px;padding:14px 16px;background:#faf7ff">
+      <div style="font-size:12px;font-weight:700;color:#5830d8;margin-bottom:10px">Ngưỡng xử lý: 3%</div>
+      <div style="font-size:11px;color:#444;line-height:1.7">
+        Khi chênh lệch nằm trong ±3%: <strong>không làm gì thêm</strong>, cho qua.<br><br>
+        Khi <strong>output &gt; input quá 3%</strong> → phần dư phân bổ ngược về các Mã B theo tỷ lệ KL đã dùng → cộng vào <code style="background:#ede6ff;padding:1px 5px;border-radius:3px;font-size:10px">KL_Dieu_Chinh_CBKL</code> của từng Mã B.<br><br>
+        Khi <strong>output &lt; input quá 3%</strong> → phần thiếu cộng vào Mã D để giải trình → điền vào <code style="background:#ede6ff;padding:1px 5px;border-radius:3px;font-size:10px">KL_Dieu_Chinh_CBKL</code> của Mã D.
+      </div>
+    </div>
+  </div>
+
+  <div style="border:1.5px solid #f5c060;border-radius:10px;padding:14px 18px;background:#fffcf0;margin-bottom:14px">
+    <div style="font-size:12px;font-weight:700;color:#a06000;margin-bottom:10px">Ví dụ minh họa — Phân bổ ngược về Mã B</div>
+    <div style="font-size:11px;color:#555;line-height:1.7">
+      Mã C CB250501 sử dụng: <strong>B-01: 300kg</strong> (hết lô) + <strong>B-02: 100kg</strong> (lấy một phần) = tổng đầu vào 400kg DRC.<br>
+      KL thành phẩm thực tế: <strong>420kg</strong> → Chênh lệch = +20kg = <strong>+5%</strong> → Vượt ngưỡng 3%.<br><br>
+      n8n phân bổ 20kg ngược về Mã B theo tỷ lệ:<br>
+      &nbsp;&nbsp;• B-01: 20 × (300/400) = <strong>+15kg</strong> → KL_Dieu_Chinh_CBKL = 15, KL_Ton tăng 15kg<br>
+      &nbsp;&nbsp;• B-02: 20 × (100/400) = <strong>+5kg</strong> → KL_Dieu_Chinh_CBKL = 5, KL_Ton tăng 5kg
+    </div>
+  </div>
+</div>
+
+<div class="dp-section">
+  <div class="sec-title"><span class="hn2" style="background:#3d6ef5">n8n</span>Các n8n Workflow cần xây dựng</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+
+    <div style="border:1.5px solid #c8d8f8;border-radius:10px;padding:13px 15px;background:#f5f8ff">
+      <div style="font-size:11px;font-weight:700;color:#2050c0;margin-bottom:8px">Workflow 1 — Sau khi submit Mã B</div>
+      <div style="font-size:11px;color:#444;line-height:1.7">
+        <strong>Trigger:</strong> Base Service webhook khi tạo Mã B<br>
+        <strong>n8n làm:</strong><br>
+        1. Đọc danh sách Mã A được chọn từ custom table<br>
+        2. Cập nhật từng Mã A: Trang_Thai → "Đã gom", Ma_B_Gan_Vao = Mã B mới<br>
+        3. Tổng hợp KL_Nhap_Kg từ tổng KL_Quy_Kho của các Mã A<br>
+        4. Gộp Plot_IDs (không trùng lặp) → ghi vào Mã B
+      </div>
+    </div>
+
+    <div style="border:1.5px solid #c8d8f8;border-radius:10px;padding:13px 15px;background:#f5f8ff">
+      <div style="font-size:11px;font-weight:700;color:#2050c0;margin-bottom:8px">Workflow 2 — Sau khi submit Mã C (lệnh chế biến)</div>
+      <div style="font-size:11px;color:#444;line-height:1.7">
+        <strong>Trigger:</strong> Base Service webhook khi tạo Mã C<br>
+        <strong>n8n làm:</strong><br>
+        1. Đọc bảng Mapping B→C cho Mã C vừa tạo<br>
+        2. Với mỗi Mã B: cộng KL_Da_Dung, trừ KL_Ton<br>
+        3. Nếu KL_Ton = 0 → cập nhật Trang_Thai Mã B = "Đã dùng hết"<br>
+        4. Gộp Plot_IDs từ tất cả Mã B → ghi vào Mã C<br>
+        5. Tính tổng KL_Dau_Vao_DRC_Kg → ghi vào Mã C<br>
+        6. Đặt Trang_Thai_CBKL = "Chờ cân bằng"
+      </div>
+    </div>
+
+    <div style="border:1.5px solid #f0d090;border-radius:10px;padding:13px 15px;background:#fffcf5">
+      <div style="font-size:11px;font-weight:700;color:#a06000;margin-bottom:8px">Workflow 3 — Sau khi xác nhận QT CBKL</div>
+      <div style="font-size:11px;color:#444;line-height:1.7">
+        <strong>Trigger:</strong> Base Service webhook khi submit QT CBKL<br>
+        <strong>n8n làm:</strong><br>
+        1. Đọc Chenh_Lech_Kg và Ty_Le_Chenh_Lech_Pct từ Mã C<br>
+        2. Nếu Ty_Le &gt; +3% (output &gt; input):<br>
+        &nbsp;&nbsp;• Tính KL phân bổ theo tỷ lệ cho từng Mã B<br>
+        &nbsp;&nbsp;• Cộng KL_Dieu_Chinh_CBKL + KL_Ton từng Mã B<br>
+        3. Nếu Ty_Le &lt; -3% (output &lt; input):<br>
+        &nbsp;&nbsp;• Điền KL_Dieu_Chinh_CBKL vào Mã D (sẽ cộng khi tạo D)<br>
+        4. Cập nhật Trang_Thai_CBKL Mã C = "Đã cân bằng"
+      </div>
+    </div>
+
+    <div style="border:1.5px solid #f0d090;border-radius:10px;padding:13px 15px;background:#fffcf5">
+      <div style="font-size:11px;font-weight:700;color:#a06000;margin-bottom:8px">Workflow 4 — Sau khi tạo Mã D</div>
+      <div style="font-size:11px;color:#444;line-height:1.7">
+        <strong>Trigger:</strong> Base Service webhook khi tạo Mã D<br>
+        <strong>n8n làm:</strong><br>
+        1. Đọc Mã C nguồn → copy Plot_IDs sang Mã D<br>
+        2. Đọc KL_Thanh_Pham_Thuc_Te từ Mã C<br>
+        3. Nếu có KL_Dieu_Chinh_CBKL (output &lt; input &gt; 3%):<br>
+        &nbsp;&nbsp;• KL_Nhap_Kho = KL_Thuc_Te + KL_Dieu_Chinh<br>
+        4. Ghi KL_Nhap_Kho_Kg vào Mã D<br>
+        5. Đặt Trang_Thai = "Còn tồn"
+      </div>
+    </div>
+
+    <div style="border:1.5px solid #c0d8c0;border-radius:10px;padding:13px 15px;background:#f5fbf5;grid-column:1/-1">
+      <div style="font-size:11px;font-weight:700;color:#1a6020;margin-bottom:8px">Workflow 5 — Sau khi submit Xuất Kho</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:11px;color:#444;line-height:1.7">
+        <div>
+          <strong>Trigger:</strong> Base Service webhook khi tạo Mã XK<br>
+          <strong>n8n làm:</strong><br>
+          1. Đọc bảng Mapping D→XK cho Mã XK vừa tạo<br>
+          2. Với mỗi Mã D: cộng KL_Da_Xuat, trừ KL_Ton<br>
+          3. Nếu KL_Ton = 0 → Trang_Thai Mã D = "Đã xuất hết"
+        </div>
+        <div>
+          4. Gộp Plot_IDs từ tất cả Mã D (không trùng) → ghi vào Plot_IDs_Tong_Hop Mã XK<br>
+          5. Tính tổng KL_Tong_Xuat_Kg → ghi vào Mã XK<br>
+          6. Điền Cong_Bo_PEFC = "PEFC Controlled Sources" tự động
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="dp-section">
+  <div class="sec-title"><span class="hn2" style="background:#2dc98a">↩</span>Luồng Truy xuất ngược — Từ Mã XK ra Plot_ID</div>
+  <div style="border:1.5px solid #80c880;border-radius:10px;padding:14px 18px;background:#f4fbf7">
+    <div style="font-size:11px;color:#1a4020;line-height:1.9">
+      Khi khách hàng/kiểm toán EUDR yêu cầu truy xuất cho <strong>Mã XK_001</strong>:<br>
+      <span style="background:#d0f2e4;padding:1px 8px;border-radius:10px;font-size:10px;font-weight:700;color:#1a6040">Bước 1</span> Đọc bảng <strong>Xuất Kho</strong> → lấy Ma_XK = XK_001 → thấy Plot_IDs_Tong_Hop và danh sách Mã D<br>
+      <span style="background:#d0f2e4;padding:1px 8px;border-radius:10px;font-size:10px;font-weight:700;color:#1a6040">Bước 2</span> Đọc bảng <strong>Mapping D→XK</strong> → lấy danh sách Ma_D + KL_Xuat của từng lô<br>
+      <span style="background:#d0f2e4;padding:1px 8px;border-radius:10px;font-size:10px;font-weight:700;color:#1a6040">Bước 3</span> Với từng Mã D → đọc <strong>Bảng Mã D</strong> → lấy Ma_C_Nguon và Plot_IDs<br>
+      <span style="background:#d0f2e4;padding:1px 8px;border-radius:10px;font-size:10px;font-weight:700;color:#1a6040">Bước 4</span> Với từng Mã C → đọc <strong>Mapping B→C</strong> → lấy danh sách Mã B và KL chỉ định<br>
+      <span style="background:#d0f2e4;padding:1px 8px;border-radius:10px;font-size:10px;font-weight:700;color:#1a6040">Bước 5</span> Với từng Mã B → đọc <strong>Bảng Mã B</strong> → lấy Ma_A_List và Plot_IDs<br>
+      <span style="background:#d0f2e4;padding:1px 8px;border-radius:10px;font-size:10px;font-weight:700;color:#1a6040">Bước 6</span> Với từng Mã A → đọc <strong>Bảng Mã A</strong> → lấy To_So, ngày giao nhận, KL, DRC<br>
+      <span style="background:#d0f2e4;padding:1px 8px;border-radius:10px;font-size:10px;font-weight:700;color:#1a6040">Bước 7</span> Với từng Plot_ID → đọc <strong>Bảng Plot_ID</strong> → lấy tọa độ GPS, diện tích, ngày trồng, cam kết không phá rừng<br><br>
+      <strong>Output:</strong> Toàn bộ chuỗi hành trình từ lô đất gốc → giao nhận → lưu trữ → chế biến → thành phẩm → xuất khẩu. Đủ điều kiện nộp EUDR DDS.
+    </div>
+  </div>
+</div>
+
+</div>
+</div>
+
+</div><!-- /page -->
+
+<!-- DATA & DRAWER LOGIC -->
+<script>
+const DATA = {
+  a1:{badge:'Quy trình 1 · Mã A',name:'Tạo phiếu cân giao nhận',tech:'Base Service · Nhân viên cân · 1 bước',
+    fields:[
+      {n:'Ngày giao nhận',t:'Ngày',d:'Ngày cân nhận mủ thực tế — thành phần 1 để ghép Mã A (YYYYMMDD)'},
+      {n:'STT phiếu cân',t:'Số',d:'Số thứ tự phiếu cân trong ngày (01, 02...) — thành phần 2 để ghép Mã A (XX)'},
+      {n:'Mã A (Ma_GN)',t:'Ghép mã',d:'Kết quả ghép YYYYMMDDXX. Ví dụ: 2025050101 — xem ghi chú option bên dưới'},
+      {n:'Tổ giao (To_So)',t:'Select',d:'Chọn T01–T10 → tự lookup Plot_IDs tương ứng'},
+      {n:'Plot_IDs',t:'Tự động',d:'Tự điền từ To_So đã chọn — không nhập tay'},
+      {n:'Loại mủ',t:'Select',d:'Mủ đông chén / Mủ dây / Mủ tạp'},
+      {n:'KL thực tế (kg)',t:'Số',d:'Khối lượng trên cân'},
+      {n:'DRC (%)',t:'Số',d:'Tỷ lệ mủ khô. Mặc định 85 (trừ 15%)'},
+      {n:'KL quy khô (kg)',t:'Tự động',d:'KL thực × DRC% — tự tính'},
+      {n:'Chất kích thích',t:'Checkbox',d:'Có / Không'},
+      {n:'Người giao',t:'Text',d:'Tên tổ trưởng hoặc người giao mủ'},
+      {n:'Người nhận',t:'Text',d:'Tên nhân viên tiếp nhận tại trạm cân'},
+      {n:'Ghi chú',t:'Text',d:'Không bắt buộc'},
+    ],
+    action:'Submit → Tạo bản ghi Mã A với Trang_Thai = "Chờ gom lô".',
+    n8n:'⚠ 2 option ghép mã: (1) n8n nhận webhook → ghép Ngày + STT thành Mã A → patch ngược vào record (cần Base Table hỗ trợ update sau tạo). (2) Base Service tự ghép preview Mã A trước khi submit rồi gửi kèm mã đã ghép sẵn (không cần n8n patch). Chọn option nào tùy tính năng sản phẩm.'
+  },
+  b1:{badge:'Quy trình 2 · Bước 1',name:'Tạo thông tin lô lưu trữ',tech:'Base Service · Quản lý kho',
+    fields:[
+      {n:'Năm lưu trữ (YY)',t:'Số',d:'2 chữ số cuối của năm, ví dụ: 25 — thành phần 1 để ghép Mã B'},
+      {n:'STT nhập kho',t:'Số',d:'Số thứ tự lô nhập kho (0001, 0002...) — thành phần 2 để ghép Mã B'},
+      {n:'Mã B (Ma_B)',t:'Ghép mã',d:'Kết quả ghép B-YYXXXX. Ví dụ: B-250001 — xem ghi chú option bên dưới'},
+      {n:'Ngày gom lô',t:'Ngày',d:'Ngày chốt lô đưa vào kho'},
+      {n:'Khu vực lưu trữ',t:'Text',d:'Tên/ký hiệu khu vực kho'},
+      {n:'Người phụ trách',t:'Text',d:'Quản lý kho phê duyệt gom lô'},
+      {n:'Ghi chú',t:'Text',d:'Không bắt buộc'},
+    ],
+    action:'Điền thông tin cơ bản, tiếp tục sang Bước 2 chọn Mã A.',
+    n8n:'⚠ 2 option ghép mã: tương tự Mã A — n8n patch sau tạo hoặc Service ghép trước submit.'
+  },
+  b2:{badge:'Quy trình 2 · Bước 2',name:'Chọn Mã A vào lô lưu trữ',tech:'Custom table · Chỉ hiện Mã A "Chờ gom lô"',
+    fields:[
+      {n:'Danh sách Mã A',t:'Custom table',d:'Chỉ hiện Mã A có Trang_Thai = "Chờ gom lô". Cột hiển thị: Mã A · Ngày · Tổ · Loại mủ · KL quy khô'},
+      {n:'KL nhập lô (kg)',t:'Tự động',d:'Tổng KL quy khô của các Mã A được chọn — tự tính khi tick'},
+      {n:'Plot_IDs tổng hợp',t:'Tự động',d:'Gộp không trùng từ các Mã A được chọn'},
+    ],
+    action:'Submit → Tạo bản ghi Mã B hoàn chỉnh. Trang_Thai = "Còn tồn".',
+    n8n:'Workflow 1: Cập nhật Mã A được chọn → Trang_Thai = "Đã gom", điền Ma_B_Gan_Vao. Tính KL_Nhap_Kg, gộp Plot_IDs vào Mã B.'
+  },
+  c1:{badge:'Quy trình 3 · Bước 1',name:'Tạo lệnh chế biến',tech:'Base Service · Quản lý sản xuất',
+    fields:[
+      {n:'Ngày chế biến',t:'Ngày',d:'Ngày thực hiện chế biến — dùng để ghép Mã C (CBYYMMDD)'},
+      {n:'Mã C (Ma_C)',t:'Ghép mã',d:'Kết quả ghép CBYYMMDD. Ví dụ: CB250501 — xem ghi chú option bên dưới'},
+      {n:'Loại sản phẩm',t:'Select',d:'CSR10 / CSR20'},
+      {n:'Người phụ trách CB',t:'Text',d:'Người phụ trách lô chế biến'},
+      {n:'Người KCS',t:'Text',d:'Không bắt buộc'},
+      {n:'Ghi chú',t:'Text',d:'Không bắt buộc'},
+    ],
+    action:'Điền thông tin cơ bản, tiếp tục sang Bước 2 chọn Mã B.',
+    n8n:'⚠ 2 option ghép mã: tương tự Mã A — n8n patch sau tạo hoặc Service ghép trước submit.'
+  },
+  c2:{badge:'Quy trình 3 · Bước 2',name:'Chọn Mã B và KL cần dùng',tech:'Custom table · Chỉ hiện Mã B "Còn tồn"',
+    fields:[
+      {n:'Danh sách Mã B',t:'Custom table',d:'Chỉ hiện Mã B có Trang_Thai = "Còn tồn". Cột hiển thị: Mã B · Ngày gom · KL nhập · KL tồn · Plot_IDs'},
+      {n:'KL cần dùng (kg)',t:'Số',d:'Nhân viên điền cho từng dòng Mã B. Có thể nhỏ hơn KL tồn nếu lấy một phần'},
+      {n:'KL đầu vào DRC (kg)',t:'Tự động',d:'Tổng KL cần dùng từ các Mã B được chọn'},
+    ],
+    action:'Submit → Tạo bản ghi Mã C + các dòng Mapping B→C. Trang_Thai_CBKL = "Chờ cân bằng".',
+    n8n:'Workflow 2: Trừ KL_Ton từng Mã B, gộp Plot_IDs vào Mã C, tính KL_Dau_Vao_DRC_Kg.'
+  },
+  cbkl:{badge:'Quy trình 3 · Bước 3 — QT CBKL',name:'QT CBKL — Xác nhận kết quả cân bằng',tech:'Nhân viên tự làm cân bằng ở ngoài trước · Sau đó vào hệ thống chọn hướng xử lý',
+    fields:[
+      {n:'Chọn Mã C',t:'Select',d:'Chỉ hiện Mã C có Trang_Thai_CBKL = "Chờ cân bằng"'},
+      {n:'KL đầu vào DRC (kg)',t:'Tự động',d:'Lấy từ Mã C đã chọn — chỉ đọc, tham khảo'},
+      {n:'KL thành phẩm thực tế (kg)',t:'Số',d:'Nhân viên nhập KL thực tế đã cân ở ngoài'},
+      {n:'Hướng xử lý',t:'Select',d:'2 lựa chọn: "Không cần cân bằng (trong ngưỡng 3%)" hoặc "Cần cân bằng (vượt ngưỡng 3%)"'},
+    ],
+    action:'Chọn hướng xử lý → chuyển sang Bước 4 với form tương ứng.',
+    n8n:'Chưa trigger — chờ xác nhận ở Bước 4.'
+  },
+  cbklb:{badge:'Quy trình 3 · Bước 4 — QT CBKL',name:'Điền thông tin điều chỉnh',tech:'Form thay đổi tùy hướng đã chọn ở Bước 3',
+    fields:[
+      {n:'— Nếu "Không cần cân bằng" —',t:'',d:''},
+      {n:'Ghi chú xác nhận',t:'Text',d:'Ghi nhận lý do chênh lệch nhỏ, không cần điều chỉnh'},
+      {n:'— Nếu "Cần cân bằng · output > input" —',t:'',d:''},
+      {n:'KL điều chỉnh cộng về Mã B (kg)',t:'Số',d:'Tổng phần dư cần phân bổ ngược về các Mã B theo tỷ lệ'},
+      {n:'— Nếu "Cần cân bằng · output < input" —',t:'',d:''},
+      {n:'KL điều chỉnh cộng vào Mã D (kg)',t:'Số',d:'Phần thiếu hụt cần cộng vào Mã D để giải trình'},
+      {n:'Ghi chú giải trình',t:'Text',d:'Lý do chênh lệch — bắt buộc khi vượt ngưỡng'},
+    ],
+    action:'Submit → Trang_Thai_CBKL Mã C = "Đã cân bằng". Mã D có thể được tạo sau bước này.',
+    n8n:'Workflow 3: Đọc hướng xử lý và KL điều chỉnh → nếu output > input: phân bổ ngược KL_Dieu_Chinh_CBKL các Mã B theo tỷ lệ; nếu output < input: lưu KL điều chỉnh để cộng vào Mã D ở Workflow 4.'
+  },
+  d1:{badge:'Quy trình 4 · Mã D',name:'Tạo phiếu nhập kho thành phẩm',tech:'Base Service · Thủ kho · Chỉ mở sau QT CBKL = Đã cân bằng',
+    fields:[
+      {n:'Chọn Mã C',t:'Select',d:'Chỉ hiện Mã C có Trang_Thai_CBKL = "Đã cân bằng" và chưa tạo Mã D'},
+      {n:'Mã D (Ma_D)',t:'Ghép mã',d:'Ghép từ Mã C: TP-[Mã C]. Ví dụ: TP-CB250501'},
+      {n:'Loại sản phẩm',t:'Tự động',d:'Kế thừa từ Mã C'},
+      {n:'KL nhập kho (kg)',t:'Tự động',d:'KL thực tế từ QT CBKL + KL_Dieu_Chinh_CBKL nếu output < input > 3%'},
+      {n:'Plot_IDs',t:'Tự động',d:'Kế thừa từ Mã C — n8n copy'},
+      {n:'Ngày nhập kho',t:'Ngày',d:'Ngày thực tế nhập kho thành phẩm'},
+      {n:'Vị trí kho',t:'Text',d:'Mặc định: KHO_GIA_CONG'},
+      {n:'Trạng thái PEFC',t:'Tự động',d:'Mặc định: PEFC Controlled Sources'},
+      {n:'Ghi chú',t:'Text',d:'Không bắt buộc'},
+    ],
+    action:'Submit → Tạo bản ghi Mã D. Trang_Thai = "Còn tồn".',
+    n8n:'Workflow 4: Ghép Mã D từ Mã C. Copy Plot_IDs. Tính KL_Nhap_Kho = KL thực tế + KL_Dieu_Chinh_CBKL nếu có.'
+  },
+  d2:{badge:'Quy trình 4 · Mã D',name:'Chọn Mã C nguồn',tech:'Select · Chỉ Mã C đã qua QT CBKL',
+    fields:[
+      {n:'Mã C nguồn',t:'Select',d:'Chọn từ danh sách Mã C có Trang_Thai_CBKL = "Đã cân bằng" và chưa có Mã D'},
+    ],
+    action:'Chọn xong hệ thống tự điền toàn bộ thông tin kế thừa từ Mã C.',
+    n8n:'Xem Workflow 4.'
+  },
+  xk1:{badge:'Quy trình 5 · Bước 1',name:'Tạo phiếu xuất kho',tech:'Base Service · Thủ kho + Kinh doanh',
+    fields:[
+      {n:'STT xuất kho',t:'Số',d:'Số thứ tự lần xuất kho (001, 002...) — thành phần để ghép Mã XK'},
+      {n:'Mã XK (Ma_XK)',t:'Ghép mã',d:'Kết quả ghép XK_XXX. Ví dụ: XK_001 — xem ghi chú option bên dưới'},
+      {n:'Ngày xuất kho',t:'Ngày',d:'Ngày xuất thực tế'},
+      {n:'Khách hàng',t:'Text',d:'Tên khách hàng nhận hàng'},
+      {n:'Số đơn hàng',t:'Text',d:'Số hợp đồng / đơn hàng'},
+      {n:'Số invoice',t:'Text',d:'Số invoice xuất khẩu'},
+      {n:'Ngày invoice',t:'Ngày',d:'Ngày invoice'},
+      {n:'Mã DDS EUDR',t:'Text',d:'Mã tham chiếu báo cáo thẩm định EUDR'},
+      {n:'Mã CoC PEFC',t:'Text',d:'Số giấy phép PEFC CoC của công ty'},
+      {n:'Người xuất hàng',t:'Text',d:'Thủ kho xác nhận'},
+      {n:'Ghi chú',t:'Text',d:'Không bắt buộc'},
+    ],
+    action:'Điền thông tin cơ bản, tiếp tục sang Bước 2 chọn Mã D.',
+    n8n:'⚠ 2 option ghép mã: tương tự Mã A — n8n patch sau tạo hoặc Service ghép trước submit.'
+  },
+  xk2:{badge:'Quy trình 5 · Bước 2',name:'Chọn Mã D và KL xuất',tech:'Custom table · Chỉ hiện Mã D "Còn tồn"',
+    fields:[
+      {n:'Danh sách Mã D',t:'Custom table',d:'Chỉ hiện Mã D có Trang_Thai = "Còn tồn". Cột hiển thị: Mã D · Loại SP · Ngày nhập kho · KL tồn · Plot_IDs'},
+      {n:'KL xuất (kg)',t:'Số',d:'Nhân viên điền cho từng dòng Mã D được chọn — có thể xuất một phần lô'},
+      {n:'KL tổng xuất (kg)',t:'Tự động',d:'Tổng KL xuất từ các Mã D được chọn'},
+      {n:'Plot_IDs tổng hợp',t:'Tự động',d:'Gộp không trùng từ các Mã D được chọn'},
+    ],
+    action:'Submit → Tạo bản ghi Mã XK + các dòng Mapping D→XK.',
+    n8n:'Workflow 5: Trừ KL_Ton từng Mã D, gộp Plot_IDs tổng hợp, tính KL_Tong_Xuat_Kg.'
+  },
+  ta:{badge:'Bảng · Base Table',name:'Bảng Mã A — Giao nhận',tech:'15 cột · Trạng thái: Chờ gom lô / Đã gom vào Mã B',
+    fields:[
+      {n:'Ma_A (PK)',t:'Text',d:'Tự sinh YYYYMMDDXX'},
+      {n:'Ngay_Giao_Nhan',t:'Date',d:'Ngày giờ cân nhận'},
+      {n:'To_So → Plot_IDs',t:'FK + Auto',d:'Chọn Tổ → tự lookup'},
+      {n:'KL_Thuc_Kg / DRC_Phan_Tram',t:'Number',d:'KL thực và DRC nhân viên nhập'},
+      {n:'KL_Quy_Kho_Kg',t:'Auto',d:'KL thực × DRC% — tự tính'},
+      {n:'Trang_Thai',t:'Select',d:'Chờ gom lô / Đã gom vào Mã B'},
+      {n:'Ma_B_Gan_Vao',t:'FK',d:'n8n điền sau khi gom vào Mã B'},
+    ],
+    action:'',n8n:''
+  },
+  tb:{badge:'Bảng · Base Table',name:'Bảng Mã B — Lưu trữ',tech:'11 cột · Theo dõi KL tồn nguyên liệu',
+    fields:[
+      {n:'Ma_B (PK)',t:'Text',d:'B-YYXXXX'},
+      {n:'Ma_A_List',t:'Text',d:'Danh sách Mã A phân cách dấu phẩy'},
+      {n:'Plot_IDs',t:'Auto',d:'Tổng hợp từ Mã A'},
+      {n:'KL_Nhap_Kg',t:'Auto',d:'n8n tổng hợp từ các Mã A'},
+      {n:'KL_Da_Dung_Kg',t:'Auto',d:'n8n cộng dần sau mỗi Mã C'},
+      {n:'KL_Dieu_Chinh_CBKL_Kg',t:'Auto',d:'n8n cộng ngược khi output > input > 3%'},
+      {n:'KL_Ton_Kg',t:'Auto',d:'Nhập − Dùng + Điều chỉnh'},
+      {n:'Trang_Thai',t:'Auto',d:'Còn tồn / Đã dùng hết'},
+    ],
+    action:'',n8n:''
+  },
+  tc:{badge:'Bảng · Base Table',name:'Bảng Mã C — Chế biến',tech:'11 cột · Chứa kết quả QT CBKL',
+    fields:[
+      {n:'Ma_C (PK)',t:'Text',d:'CBYYMMDD'},
+      {n:'KL_Dau_Vao_DRC_Kg',t:'Auto',d:'n8n tổng hợp từ Mapping B→C'},
+      {n:'KL_Thanh_Pham_Thuc_Te_Kg',t:'Input',d:'Nhân viên nhập ở bước QT CBKL'},
+      {n:'Chenh_Lech_Kg / Ty_Le_Chenh_Lech_Pct',t:'Auto',d:'Tự tính'},
+      {n:'Trang_Thai_CBKL',t:'Auto',d:'Chờ cân bằng / Đã cân bằng'},
+      {n:'Plot_IDs',t:'Auto',d:'n8n tổng hợp từ các Mã B'},
+    ],
+    action:'',n8n:''
+  },
+  tbc:{badge:'Bảng · Base Table',name:'Bảng Mapping B→C',tech:'5 cột · Join table nhiều-nhiều',
+    fields:[
+      {n:'ID (PK)',t:'Auto increment',d:''},
+      {n:'Ma_C (FK)',t:'FK → Mã C',d:''},
+      {n:'Ma_B (FK)',t:'FK → Mã B',d:''},
+      {n:'KL_Chi_Dinh_Kg',t:'Number',d:'KL thực tế lấy từ lô B này'},
+    ],
+    action:'',n8n:'n8n đọc bảng này để trừ KL_Ton các Mã B sau khi Mã C được tạo.'
+  },
+  td:{badge:'Bảng · Base Table',name:'Bảng Mã D — Thành phẩm',tech:'12 cột · Tồn kho thành phẩm',
+    fields:[
+      {n:'Ma_D (PK)',t:'Text',d:'TP-[Mã C]. Ví dụ: TP-CB250501'},
+      {n:'Ma_C_Nguon (FK)',t:'FK → Mã C',d:''},
+      {n:'KL_Nhap_Kho_Kg',t:'Auto',d:'KL thực tế + KL điều chỉnh QT CBKL nếu có'},
+      {n:'KL_Dieu_Chinh_CBKL_Kg',t:'Auto',d:'n8n điền khi output < input > 3%'},
+      {n:'KL_Da_Xuat_Kg / KL_Ton_Kg',t:'Auto',d:'n8n cộng dần sau mỗi lần xuất'},
+      {n:'Plot_IDs',t:'Auto',d:'Kế thừa từ Mã C — n8n copy'},
+      {n:'Trang_Thai_PEFC',t:'Auto',d:'PEFC Controlled Sources'},
+      {n:'Trang_Thai',t:'Auto',d:'Còn tồn / Đã xuất hết'},
+    ],
+    action:'',n8n:''
+  },
+  txk:{badge:'Bảng · Base Table',name:'Bảng Xuất Kho — Mã XK',tech:'14 cột · Điểm đầu truy xuất ngược',
+    fields:[
+      {n:'Ma_XK (PK)',t:'Text',d:'XK_XXX'},
+      {n:'Khach_Hang / So_Don_Hang / So_Invoice',t:'Text',d:'Thông tin khách hàng'},
+      {n:'Ma_DDS_EUDR / Ma_CoC_PEFC',t:'Text',d:'Mã EUDR và PEFC'},
+      {n:'KL_Tong_Xuat_Kg',t:'Auto',d:'n8n tổng hợp'},
+      {n:'Plot_IDs_Tong_Hop',t:'Auto',d:'n8n gộp từ tất cả Mã D'},
+      {n:'Cong_Bo_PEFC',t:'Auto',d:'PEFC Controlled Sources'},
+    ],
+    action:'',n8n:''
+  },
+  tdxk:{badge:'Bảng · Base Table',name:'Bảng Mapping D→XK',tech:'5 cột · Join table nhiều-nhiều',
+    fields:[
+      {n:'ID (PK)',t:'Auto increment',d:''},
+      {n:'Ma_XK (FK)',t:'FK → Xuất Kho',d:''},
+      {n:'Ma_D (FK)',t:'FK → Mã D',d:''},
+      {n:'KL_Xuat_Kg',t:'Number',d:'KL xuất từ lô D này'},
+    ],
+    action:'',n8n:'n8n đọc bảng này để trừ KL_Ton các Mã D và gộp Plot_IDs cho Mã XK.'
+  },
+};
+
+let cur = null;
+function pick(id) {
+  document.querySelectorAll('.bx').forEach(e=>e.classList.remove('active'));
+  const dr = document.getElementById('drawer');
+  if (cur === id) { cur = null; dr.style.display='none'; return; }
+  cur = id;
+  const el = document.getElementById('bx-'+id);
+  if (el) el.classList.add('active');
+  const a = DATA[id]; if (!a) return;
+  document.getElementById('db').textContent = a.badge||'';
+  document.getElementById('dn').textContent = a.name;
+  document.getElementById('dt').textContent = a.tech;
+
+  let col1='', col2='', col3='';
+  if (a.fields && a.fields.length) {
+    col1 = `<div><div class="dcol-title">Thông tin / Trường dữ liệu</div>${
+      a.fields.map(f=>`<div class="drow"><div class="ddot"></div><div class="dtext"><strong>${f.n}</strong> <span style="font-size:9.5px;background:#ede6ff;color:#5830d8;padding:1px 5px;border-radius:3px;font-weight:600">${f.t}</span>${f.d ? ' — '+f.d : ''}</div></div>`).join('')
+    }</div>`;
+  }
+  if (a.action) {
+    col2 = `<div><div class="dcol-title">Submit / Kết quả</div><div class="drow"><div class="ddot"></div><div class="dtext">${a.action}</div></div></div>`;
+  }
+  if (a.n8n) {
+    col3 = `<div><div class="dcol-title">n8n Automation</div><div class="drow"><div class="ddot" style="background:#f5a623"></div><div class="dtext">${a.n8n}</div></div></div>`;
+  }
+  document.getElementById('dd').style.gridTemplateColumns = [col1,col2,col3].filter(Boolean).length === 1 ? '1fr' : '1fr 1fr 1fr';
+  document.getElementById('dd').innerHTML = col1 + col2 + col3;
+  dr.style.display = 'block';
+  setTimeout(()=>dr.scrollIntoView({behavior:'smooth',block:'nearest'}),50);
+}
+function closeDrawer() {
+  cur=null;
+  document.getElementById('drawer').style.display='none';
+  document.querySelectorAll('.bx').forEach(e=>e.classList.remove('active'));
+}
+function switchTab(id, el) {
+  document.querySelectorAll('.tabpage').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.tabnav a').forEach(a=>a.classList.remove('on'));
+  document.getElementById('tab-'+id).classList.add('on');
+  el.classList.add('on');
+}
+</script>
+</body>
+</html>
