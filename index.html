@@ -8,7 +8,7 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:#f4f5f9;font-family:'Be Vietnam Pro',sans-serif;color:#111;min-height:100vh}
-.page{padding:24px 32px 40px;max-width:1540px;margin:0 auto}
+.page{padding:24px 32px 40px;max-width:1700px;margin:0 auto}
 h1{font-size:21px;font-weight:800;text-align:center;letter-spacing:.05em;text-transform:uppercase;margin-bottom:6px;color:#111}
 .subtitle{text-align:center;font-size:12px;color:#888;margin-bottom:20px;font-weight:500}
 
@@ -21,89 +21,102 @@ h1{font-size:21px;font-weight:800;text-align:center;letter-spacing:.05em;text-tr
 /* CARD */
 .card{background:#fff;border:1px solid #dce0ee;border-radius:12px;overflow:hidden}
 
-/* HEADER ROW */
-.hrow{display:grid;grid-template-columns:60px repeat(5,1fr);border-bottom:2px solid #e4e8f4}
-.hcell{padding:10px 12px;text-align:center;font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#222;display:flex;align-items:center;justify-content:center;gap:6px;border-right:1px solid #e4e8f4}
-.hcell:last-child{border-right:none}
-.hn{color:#fff;font-size:8px;padding:2px 7px;border-radius:10px;letter-spacing:.06em;font-weight:700;flex-shrink:0}
+/* ─── FLOW WRAP ─── */
+.flow-wrap{padding:20px 24px 28px;overflow-x:auto;min-width:0}
 
-/* MAIN GRID */
-.mgrid{display:grid;grid-template-columns:60px repeat(5,1fr);position:relative;align-items:stretch}
-.mcell{padding:14px 10px;border-right:1px solid #e4e8f4;position:relative;display:flex;flex-direction:column;gap:8px}
-.mcell:last-child{border-right:none}
-.mcell.step-num-col{background:#f9fafd;align-items:center;padding:0}
+/* Row group label */
+.swim-group{font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#bbb;padding:10px 12px 4px 102px}
 
-/* Step number */
-.step-bubble{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff;flex-shrink:0;margin:auto}
+/* Row = one process */
+.swim-row{display:flex;align-items:stretch;margin-bottom:0}
 
-/* FLOW ARROW between columns */
-.col-arrow{position:absolute;top:50%;transform:translateY(-50%);font-size:10px;color:#bbb;pointer-events:none;z-index:3}
+/* Label col */
+.swim-label{width:90px;min-width:90px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;padding:12px 6px;border-right:2px solid #e4e8f4;background:#f9fafd}
+.swim-badge{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff}
+.swim-title{font-size:9px;font-weight:700;text-align:center;color:#555;letter-spacing:.04em;text-transform:uppercase;line-height:1.3}
 
-/* BOX */
-.bx{border:1.5px solid #e0d4f5;border-radius:8px;padding:9px 11px;background:#faf7ff;cursor:pointer;transition:all .14s;display:block;width:100%}
-.bx:hover{background:#f3ecff;transform:translateY(-1px);box-shadow:0 2px 8px rgba(100,60,200,.12)}
-.bx.active{border-color:#7c5cfc!important;background:#ede6ff!important;box-shadow:0 0 0 3px rgba(124,92,252,.15)!important}
-.bx.green{border-color:#80c880;background:#f4fbf0}.bx.green:hover{background:#e8f7e0}
-.bx.green.active{border-color:#2dc98a!important;background:#d8f2e8!important}
-.bx.amber{border-color:#f5c060;background:#fffcf0}.bx.amber:hover{background:#fff8e0}
-.bx.amber.active{border-color:#f5a623!important;background:#fff0cc!important}
-.bx.blue{border-color:#90b8f0;background:#f0f5ff}.bx.blue:hover{background:#e4edff}
-.bx.blue.active{border-color:#3d6ef5!important;background:#dce8ff!important}
-.bx.red{border-color:#f09080;background:#fff5f3}.bx.red:hover{background:#ffe8e4}
-.bx.red.active{border-color:#e84545!important;background:#ffe0dc!important}
-.bx.gray{border-color:#c8ccd8;background:#f8f9fc}.bx.gray:hover{background:#f0f2f8}
-.bx.gray.active{border-color:#888!important;background:#eef0f8!important}
+/* Steps area — spread nodes evenly across available width */
+.swim-steps{flex:1;display:flex;align-items:center;padding:12px 20px;gap:0;min-height:116px}
 
-.bn{font-size:11px;font-weight:700;color:#111;line-height:1.3;margin-bottom:2px}
-.bt{font-size:9.5px;font-weight:600;color:#7c5cfc}
-.bx.green .bt{color:#1a9e6c}.bx.amber .bt{color:#c07010}.bx.blue .bt{color:#2050c0}.bx.red .bt{color:#c03030}.bx.gray .bt{color:#555}
-.bs{font-size:9px;color:#999;margin-top:2px;line-height:1.4}
+/* Node */
+.snode{flex:1;min-width:0;border-radius:9px;padding:10px 12px;transition:box-shadow .14s;cursor:default}
+.snode:hover{box-shadow:0 3px 12px rgba(0,0,0,.12);transform:translateY(-1px)}
+.snode-icon{font-size:13px;margin-bottom:3px;display:block}
+.snode-tool{font-size:8px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin-bottom:3px;opacity:.75}
+.snode-name{font-size:11px;font-weight:700;color:#111;line-height:1.3;margin-bottom:3px}
+.snode-desc{font-size:9px;color:#777;line-height:1.45}
 
-/* BADGE */
-.badge{display:inline-block;font-size:8px;font-weight:700;padding:1px 6px;border-radius:3px;margin-right:3px;margin-top:2px}
-.badge-pk{background:#e0d4f5;color:#5830d8}
-.badge-fk{background:#fff0cc;color:#a06000}
-.badge-auto{background:#e4f7ee;color:#1a6020}
-.badge-req{background:#ffe0dc;color:#b02020}
-.badge-opt{background:#f0f2f8;color:#555}
+/* Arrow */
+.sarrow{flex:0 0 44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.sarrow-inner{display:flex;align-items:center;width:100%}
+.sarrow-line{flex:1;height:2px}
+.sarrow-head{font-size:15px;line-height:1;margin-left:-3px}
+.sarrow-label{font-size:8px;font-weight:600;text-align:center;white-space:nowrap;padding:1px 5px;border-radius:3px}
 
-/* CONNECTOR */
-.harr{display:flex;align-items:center;justify-content:center;padding:2px 0}
-.harr span{font-size:10px;color:#bbb}
+/* Node variants */
+.snode-purple{background:#faf7ff;border:1.5px solid #c8a8f8}
+.snode-purple .snode-tool{color:#7c5cfc}
+.snode-green{background:#f4fbf0;border:1.5px solid #80c880}
+.snode-green .snode-tool{color:#1a9e6c}
+.snode-orange{background:#fff8f0;border:1.5px solid #f5b060}
+.snode-orange .snode-tool{color:#d07010}
+.snode-red{background:#fff5f3;border:1.5px solid #f09080}
+.snode-red .snode-tool{color:#c03030}
+.snode-blue{background:#f0f5ff;border:1.5px solid #90b8f0}
+.snode-blue .snode-tool{color:#2050c0}
+.snode-n8n{background:#fffcf0;border:1.5px solid #f5c060;border-left:3px solid #f5a623}
+.snode-n8n .snode-tool{color:#a06000}
+/* Consistent type-based classes */
+.snode-form{background:#f0f5ff;border:1.5px solid #90b8f0}
+.snode-form .snode-tool{color:#2050c0}
+.snode-sheet{background:#f0faf5;border:1.5px solid #5cb85c}
+.snode-sheet .snode-tool{color:#1a6020}
+.snode-table{background:#f0fbf0;border:1.5px solid #3da85c;border-left:3px solid #2a8a40}
+.snode-table .snode-tool{color:#1a6020}
 
-/* N8N box */
-.n8n-box{border-left:3px solid #f5a623;background:#fffcf0;border-radius:0 5px 5px 0;padding:6px 9px;font-size:10px;color:#a06000;margin-top:4px}
-.n8n-box strong{font-weight:700}
+/* Arrow variants */
+.arr-gray .sarrow-line{background:#c8ccd8}
+.arr-gray .sarrow-head{color:#888}
+.arr-gray .sarrow-label{background:#eef0f8;color:#555}
+.arr-purple .sarrow-line{background:#c8a8f8}
+.arr-purple .sarrow-head{color:#7c5cfc}
+.arr-purple .sarrow-label{background:#ede6ff;color:#5830d8}
+.arr-orange .sarrow-line{background:#f5b060}
+.arr-orange .sarrow-head{color:#d07010}
+.arr-orange .sarrow-label{background:#fff0d0;color:#a06000}
+.arr-red .sarrow-line{background:#f09080}
+.arr-red .sarrow-head{color:#c03030}
+.arr-red .sarrow-label{background:#ffe8e4;color:#b02020}
 
-/* ACTION box */
-.act-box{border-left:3px solid #7c5cfc;background:#f5f0ff;border-radius:0 5px 5px 0;padding:6px 9px;font-size:10px;color:#5830d8;margin-top:4px}
+/* Feedback row */
+.feedback-row{display:flex;align-items:center;gap:6px;padding:5px 20px 5px 108px}
+.fb-arrow-left{font-size:14px;color:#1a9e6c;flex-shrink:0}
+.fb-line{flex:1;height:2px;background:repeating-linear-gradient(90deg,#80c880 0,#80c880 5px,transparent 5px,transparent 10px)}
+.fb-label{font-size:8.5px;font-weight:600;padding:2px 8px;border-radius:3px;background:#e4f7ee;color:#1a6020;white-space:nowrap;flex-shrink:0}
 
-/* LEGEND */
-.legend{padding:8px 20px;background:#fafbfe;border-top:1px solid #eef0f8;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.leg-item{display:flex;align-items:center;gap:5px;font-size:11px;color:#555}
+/* Filter sub-flow row */
+.filter-row{display:flex;align-items:flex-start;padding:4px 20px 10px 108px;gap:0}
+.filter-branch-wrap{display:flex;flex-direction:column;margin-right:8px;padding-top:0;flex-shrink:0}
+.filter-vline{width:2px;height:20px;background:#c8a8f8}
+.filter-hline{width:14px;height:2px;background:#c8a8f8}
+.filter-chain{display:flex;align-items:center;gap:0}
+.snode-filter{min-width:0;flex:0 0 220px;border-radius:9px;padding:9px 11px;border:1.5px dashed #b090e8;background:#faf7ff;cursor:default}
+.snode-filter-green{border-color:#80c880!important;background:#f4fbf0!important}
+.filter-tag{display:inline-block;font-size:8px;font-weight:700;padding:1px 5px;border-radius:3px;background:#ede6ff;color:#5830d8;margin-bottom:3px}
+.filter-arrow{flex:0 0 80px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0 4px}
+.filter-arrow-line{width:100%;height:2px;background:repeating-linear-gradient(90deg,#b090e8 0,#b090e8 4px,transparent 4px,transparent 8px)}
+.filter-arrow-label{font-size:8px;font-weight:600;color:#9060d0;text-align:center;white-space:nowrap;line-height:1.3}
+.filter-used-in{font-size:8.5px;color:#aaa;margin-top:3px;font-style:italic}
 
-/* DRAWER */
-.drawer{display:none;border-top:2px solid #7c5cfc;padding:16px 20px 20px;background:#fdf9ff;animation:slideup .16s ease}
-@keyframes slideup{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-.dhead{display:flex;align-items:flex-start;gap:10px;margin-bottom:14px}
-.dbadge{font-size:8px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:2px 8px;border-radius:3px;background:#ede6ff;color:#5830d8;border:1px solid #c8a8f8;flex-shrink:0;margin-top:2px}
-.dname{font-size:17px;font-weight:800;color:#111;line-height:1.2}
-.dtech{font-size:11px;color:#7c5cfc;margin-top:2px;font-weight:500}
-.dclose{margin-left:auto;width:26px;height:26px;border-radius:50%;border:1px solid #ddd;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;color:#aaa;flex-shrink:0;flex-shrink:0}
-.dclose:hover{background:#fee;color:#c00}
-.dbody{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}
-.dcol-title{font-size:8px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#bbb;margin-bottom:8px}
-.drow{display:flex;gap:6px;padding:4px 0;border-bottom:1px solid #f0ebff}
-.drow:last-child{border-bottom:none}
-.ddot{width:4px;height:4px;border-radius:50%;background:#7c5cfc;flex-shrink:0;margin-top:5px}
-.dtext{font-size:11px;color:#555;line-height:1.55}
-.field-block{margin-top:2px}
-.field-row{display:flex;align-items:flex-start;gap:6px;padding:4px 0;border-bottom:1px solid #f5f0ff;font-size:11px}
-.field-row:last-child{border-bottom:none}
-.field-name{font-weight:600;color:#222;min-width:170px;flex-shrink:0}
-.field-desc{color:#666;flex:1}
+/* Section divider */
+.swim-divider{height:1px;background:linear-gradient(90deg,transparent,#e4e8f4 8%,#e4e8f4 92%,transparent);margin:4px 0}
 
-/* TABLES PAGE */
+/* Legend */
+.legend{padding:10px 20px;background:#fafbfe;border-top:1px solid #eef0f8;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:10.5px;color:#555}
+.leg-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+
+/* ─── TABLES / RULES PAGE (unchanged from original) ─── */
 .dp-page{padding:20px 24px 40px}
 .dp-section{margin-bottom:24px}
 .sec-title{font-size:14px;font-weight:700;color:#222;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid #e4e8f4;display:flex;align-items:center;gap:8px}
@@ -116,19 +129,35 @@ h1{font-size:21px;font-weight:800;text-align:center;letter-spacing:.05em;text-tr
 .tbl tr:last-child td{border-bottom:none}
 .tbl tr:hover td{background:#faf8ff}
 .col-type{color:#888;font-size:10px}
+.badge{display:inline-block;font-size:8px;font-weight:700;padding:1px 6px;border-radius:3px;margin-right:3px;margin-top:2px}
+.badge-pk{background:#e0d4f5;color:#5830d8}
+.badge-fk{background:#fff0cc;color:#a06000}
+.badge-auto{background:#e4f7ee;color:#1a6020}
+.badge-req{background:#ffe0dc;color:#b02020}
+.badge-opt{background:#f0f2f8;color:#555}
 
-/* STEP labels in flow */
-.step-label{font-size:8px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#bbb;margin-bottom:4px}
-.step-divider{width:100%;height:1px;background:#e8e4f4;margin:6px 0}
-
-/* animated dots overlay */
-#ov{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:visible}
+/* DRAWER (kept from original for other tabs) */
+.drawer{display:none;border-top:2px solid #7c5cfc;padding:16px 20px 20px;background:#fdf9ff;animation:slideup .16s ease}
+@keyframes slideup{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.dhead{display:flex;align-items:flex-start;gap:10px;margin-bottom:14px}
+.dbadge{font-size:8px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:2px 8px;border-radius:3px;background:#ede6ff;color:#5830d8;border:1px solid #c8a8f8;flex-shrink:0;margin-top:2px}
+.dname{font-size:17px;font-weight:800;color:#111;line-height:1.2}
+.dtech{font-size:11px;color:#7c5cfc;margin-top:2px;font-weight:500}
+.dclose{margin-left:auto;width:26px;height:26px;border-radius:50%;border:1px solid #ddd;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;color:#aaa;flex-shrink:0}
+.dclose:hover{background:#fee;color:#c00}
+.dbody{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}
+.dcol-title{font-size:8px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#bbb;margin-bottom:8px}
+.drow{display:flex;gap:6px;padding:4px 0;border-bottom:1px solid #f0ebff}
+.drow:last-child{border-bottom:none}
+.ddot{width:4px;height:4px;border-radius:50%;background:#7c5cfc;flex-shrink:0;margin-top:5px}
+.dtext{font-size:11px;color:#555;line-height:1.55}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:11px;color:#555}
 </style>
 </head>
 <body>
 <div class="page">
 <h1>Hệ thống Truy xuất Nguồn gốc Cao su — TNSR</h1>
-<p class="subtitle">PEFC CoC ST 2002:2020 &amp; Tuân thủ EUDR · Base Table + Base Service + n8n</p>
+<p class="subtitle">PEFC CoC ST 2002:2020 &amp; Tuân thủ EUDR · Appsheet + Base Service + n8n + Google Sheet</p>
 
 <div class="tabnav">
   <a class="on" onclick="switchTab('flow',this)">Luồng dữ liệu</a>
@@ -136,207 +165,397 @@ h1{font-size:21px;font-weight:800;text-align:center;letter-spacing:.05em;text-tr
   <a onclick="switchTab('rules',this)">Logic QT CBKL &amp; n8n</a>
 </div>
 
-<!-- ══════════════ TAB 1: LUỒNG ══════════════ -->
+<!-- ══════════════ TAB 1: LUỒNG NGANG ══════════════ -->
 <div class="tabpage on" id="tab-flow">
-<div class="card" id="flow-card">
+<div class="card">
+<div class="flow-wrap">
 
-<div class="hrow">
-  <div class="hcell" style="background:#f9fafd"><span class="hn" style="background:#888">#</span></div>
-  <div class="hcell"><span class="hn" style="background:#7c5cfc">A</span>Giao nhận</div>
-  <div class="hcell"><span class="hn" style="background:#7c5cfc">B</span>Lưu trữ</div>
-  <div class="hcell"><span class="hn" style="background:#d85a30">C</span>Chế biến + QT CBKL</div>
-  <div class="hcell"><span class="hn" style="background:#d85a30">D</span>Thành phẩm</div>
-  <div class="hcell"><span class="hn" style="background:#ba7517">XK</span>Xuất kho</div>
+<!-- ─── QUY TRÌNH 1: MÃ A ─── -->
+<div class="swim-group">Quy trình 1 — Giao nhận nguyên liệu</div>
+<div class="swim-row">
+  <div class="swim-label">
+    <div class="swim-badge" style="background:#7c5cfc">A</div>
+    <div class="swim-title">Mã A<br>Giao nhận</div>
+  </div>
+  <div class="swim-steps">
+    <div class="snode snode-blue">
+      <div class="snode-icon">📱</div>
+      <div class="snode-tool">Appsheet · Nhân viên cân</div>
+      <div class="snode-name">Điền phiếu cân giao nhận</div>
+      <div class="snode-desc">Ngày · Tổ số · KL thực · DRC%<br>Loại mủ · Chất kích thích<br><em style="color:#aaa">→ Tự sinh Mã A: YYYYMMDDXX</em></div>
+    </div>
+    <div class="sarrow arr-gray">
+      <div class="sarrow-inner"><div class="sarrow-line"></div><div class="sarrow-head">›</div></div>
+      <div class="sarrow-label">ghi vào</div>
+    </div>
+    <div class="snode snode-sheet">
+      <div class="snode-icon">📊</div>
+      <div class="snode-tool">Google Sheet · Staging</div>
+      <div class="snode-name">Sheet trung gian Mã A</div>
+      <div class="snode-desc">Appsheet ghi raw data<br>vào sheet staging<br>n8n lắng nghe row mới</div>
+    </div>
+    <div class="sarrow arr-gray">
+      <div class="sarrow-inner"><div class="sarrow-line"></div><div class="sarrow-head">›</div></div>
+      <div class="sarrow-label">trigger</div>
+    </div>
+    <div class="snode snode-n8n">
+      <div class="snode-icon">⚙️</div>
+      <div class="snode-tool">n8n · Workflow 1</div>
+      <div class="snode-name">Xử lý &amp; tạo bản ghi</div>
+      <div class="snode-desc">Đọc sheet · Tính KL_Quy_Kho<br>= KL_Thuc × DRC%<br>Lookup Plot_IDs từ Tổ số</div>
+    </div>
+    <div class="sarrow arr-gray">
+      <div class="sarrow-inner"><div class="sarrow-line"></div><div class="sarrow-head">›</div></div>
+      <div class="sarrow-label">tạo mới</div>
+    </div>
+    <div class="snode snode-table">
+      <div class="snode-icon">🗄️</div>
+      <div class="snode-tool">Base Table · Bảng Mã A</div>
+      <div class="snode-name">Lưu bản ghi Mã A</div>
+      <div class="snode-desc">15 cột · Trạng thái mặc định:<br><strong style="color:#1a7a40">Chờ gom lô</strong><br>Plot_IDs · KL quy khô</div>
+    </div>
+  </div>
+</div>
+<!-- Filtered sub-flow A -->
+<div class="filter-row">
+  <div class="filter-branch-wrap">
+    <div class="filter-vline"></div>
+    <div class="filter-hline"></div>
+  </div>
+  <div class="filter-chain">
+    <div class="snode-filter">
+      <div class="filter-tag">Bảng phụ · n8n tạo / sync</div>
+      <div class="snode-name" style="font-size:10.5px">Mã A chưa gom lô</div>
+      <div class="snode-desc">Filter: Trang_Thai = "Chờ gom lô"<br>Hiển thị: Mã A · Ngày · Tổ · KL quy khô</div>
+      <div class="filter-used-in">↳ Dùng để chọn ở Bước B</div>
+    </div>
+    <div class="filter-arrow">
+      <div class="filter-arrow-line"></div>
+      <div class="filter-arrow-label">sync khi<br>Mã A thay đổi</div>
+    </div>
+    <div class="snode-filter snode-filter-green">
+      <div class="filter-tag" style="background:#e4f7ee;color:#1a6020">Bảng tham chiếu · Base</div>
+      <div class="snode-name" style="font-size:10.5px">Custom Table Mã A</div>
+      <div class="snode-desc">Dùng trong form tạo Mã B<br>Chỉ chọn Mã A "Chờ gom lô"</div>
+    </div>
+  </div>
+</div>
+<div class="swim-divider"></div>
+
+<!-- ─── QUY TRÌNH 2: MÃ B ─── -->
+<div class="swim-group">Quy trình 2 — Gom lô lưu trữ nguyên liệu</div>
+<div class="swim-row">
+  <div class="swim-label">
+    <div class="swim-badge" style="background:#7c5cfc">B</div>
+    <div class="swim-title">Mã B<br>Lưu trữ</div>
+  </div>
+  <div class="swim-steps">
+    <div class="snode snode-form">
+      <div class="snode-icon">📋</div>
+      <div class="snode-tool">Base Service · Quản lý kho</div>
+      <div class="snode-name">Bước 1: Tạo phiếu lô B</div>
+      <div class="snode-desc">Năm (YY) + STT nhập kho<br>Khu vực lưu trữ · Ngày gom<br><em style="color:#aaa">→ Sinh Mã B: B-YYXXXX</em></div>
+    </div>
+    <div class="sarrow arr-gray">
+      <div class="sarrow-inner"><div class="sarrow-line"></div><div class="sarrow-head">›</div></div>
+      <div class="sarrow-label">tiếp theo</div>
+    </div>
+    <div class="snode snode-form">
+      <div class="snode-icon">🔍</div>
+      <div class="snode-tool">Base Service · Custom table</div>
+      <div class="snode-name">Bước 2: Chọn Mã A vào lô</div>
+      <div class="snode-desc">Chỉ hiện Mã A "Chờ gom lô"<br>Tick chọn nhiều dòng<br>Xem KL quy khô từng Mã A</div>
+    </div>
+    <div class="sarrow arr-gray">
+      <div class="sarrow-inner"><div class="sarrow-line"></div><div class="sarrow-head">›</div></div>
+      <div class="sarrow-label">submit</div>
+    </div>
+    <div class="snode snode-n8n">
+      <div class="snode-icon">⚙️</div>
+      <div class="snode-tool">n8n · Workflow 2</div>
+      <div class="snode-name">Tổng hợp &amp; cập nhật</div>
+      <div class="snode-desc">Tổng KL_Quy_Kho từ Mã A<br>Gộp Plot_IDs không trùng<br>Ghi KL_Nhap + Plot_IDs vào Mã B</div>
+    </div>
+    <div class="sarrow arr-gray">
+      <div class="sarrow-inner"><div class="sarrow-line"></div><div class="sarrow-head">›</div></div>
+      <div class="sarrow-label">tạo mới</div>
+    </div>
+    <div class="snode snode-table">
+      <div class="snode-icon">🗄️</div>
+      <div class="snode-tool">Base Table · Bảng Mã B</div>
+      <div class="snode-name">Lưu bản ghi Mã B</div>
+      <div class="snode-desc">KL_Nhap · Plot_IDs · Ma_A_List<br>Trạng thái: <strong style="color:#1a7a40">Còn tồn</strong><br>KL_Ton tự cập nhật theo Mã C</div>
+    </div>
+  </div>
+</div>
+<!-- Feedback B → A -->
+<div class="feedback-row">
+  <div class="fb-arrow-left">‹</div>
+  <div class="fb-line"></div>
+  <div class="fb-label">n8n update ngược Mã A đã chọn: Trang_Thai → "Đã gom vào Mã B" · Điền Ma_B_Gan_Vao</div>
+</div>
+<!-- Filtered sub-flow B -->
+<div class="filter-row">
+  <div class="filter-branch-wrap">
+    <div class="filter-vline"></div>
+    <div class="filter-hline"></div>
+  </div>
+  <div class="filter-chain">
+    <div class="snode-filter">
+      <div class="filter-tag">Bảng phụ · sync realtime</div>
+      <div class="snode-name" style="font-size:10.5px">Mã B còn tồn kho</div>
+      <div class="snode-desc">Filter: Trang_Thai = "Còn tồn"<br>Hiển thị: Mã B · KL_Ton · Plot_IDs</div>
+      <div class="filter-used-in">↳ Dùng để chọn ở Bước C</div>
+    </div>
+    <div class="filter-arrow">
+      <div class="filter-arrow-line"></div>
+      <div class="filter-arrow-label">sync khi<br>KL_Ton thay đổi</div>
+    </div>
+    <div class="snode-filter snode-filter-green">
+      <div class="filter-tag" style="background:#e4f7ee;color:#1a6020">Bảng tham chiếu · Base</div>
+      <div class="snode-name" style="font-size:10.5px">Custom Table Mã B</div>
+      <div class="snode-desc">Dùng trong form tạo Mã C<br>Chỉ chọn Mã B "Còn tồn"</div>
+    </div>
+  </div>
+</div>
+<div class="swim-divider"></div>
+
+<!-- ─── QUY TRÌNH 3: MÃ C ─── -->
+<div class="swim-group">Quy trình 3 — Chế biến + QT Cân bằng Khối lượng</div>
+<div class="swim-row">
+  <div class="swim-label">
+    <div class="swim-badge" style="background:#d85a30">C</div>
+    <div class="swim-title">Mã C<br>Chế biến</div>
+  </div>
+  <div class="swim-steps">
+    <div class="snode snode-form">
+      <div class="snode-icon">🏭</div>
+      <div class="snode-tool">Base Service · Quản lý SX</div>
+      <div class="snode-name">Bước 1: Tạo lệnh chế biến</div>
+      <div class="snode-desc">Ngày chế biến · Loại SP<br>Người phụ trách CB<br><em style="color:#aaa">→ Sinh Mã C: CBYYMMDD</em></div>
+    </div>
+    <div class="sarrow arr-gray">
+      <div class="sarrow-inner"><div class="sarrow-line"></div><div class="sarrow-head">›</div></div>
+      <div class="sarrow-label">tiếp theo</div>
+    </div>
+    <div class="snode snode-form">
+      <div class="snode-icon">🔍</div>
+      <div class="snode-tool">Base Service · Custom table</div>
+      <div class="snode-name">Bước 2: Chọn Mã B + KL</div>
+      <div class="snode-desc">Chỉ hiện Mã B "Còn tồn"<br>Điền KL chỉ định từng lô<br>Có thể lấy một phần lô</div>
+    </div>
+    <div class="sarrow arr-gray">
+      <div class="sarrow-inner"><div class="sarrow-line"></div><div class="sarrow-head">›</div></div>
+      <div class="sarrow-label">submit</div>
+    </div>
+    <div class="snode snode-form">
+      <div class="snode-icon">⚖️</div>
+      <div class="snode-tool">Base Service · QT CBKL</div>
+      <div class="snode-name">Bước 3: Xác nhận kết quả</div>
+      <div class="snode-desc">Nhập KL thực tế thành phẩm<br>Chọn hướng: trong ngưỡng<br>/ cần cân bằng (±3%)</div>
+    </div>
+    <div class="sarrow arr-gray">
+      <div class="sarrow-inner"><div class="sarrow-line"></div><div class="sarrow-head">›</div></div>
+      <div class="sarrow-label">confirm</div>
+    </div>
+    <div class="snode snode-n8n">
+      <div class="snode-icon">⚙️</div>
+      <div class="snode-tool">n8n · Workflow 3</div>
+      <div class="snode-name">Tính toán CBKL</div>
+      <div class="snode-desc">Tổng KL đầu vào DRC<br>Tính chênh lệch · Gộp Plot_IDs<br>Tạo Mã C + Mapping B→C</div>
+    </div>
+    <div class="sarrow arr-gray">
+      <div class="sarrow-inner"><div class="sarrow-line"></div><div class="sarrow-head">›</div></div>
+      <div class="sarrow-label">tạo mới</div>
+    </div>
+    <div class="snode snode-table">
+      <div class="snode-icon">🗄️</div>
+      <div class="snode-tool">Base Table · Bảng Mã C</div>
+      <div class="snode-name">Lưu bản ghi Mã C</div>
+      <div class="snode-desc">KL đầu vào · KL thực tế<br>Chênh lệch · Plot_IDs<br>Trạng thái: <strong style="color:#1a7a40">Đã cân bằng</strong></div>
+    </div>
+  </div>
+</div>
+<!-- Feedback C → B -->
+<div class="feedback-row">
+  <div class="fb-arrow-left">‹</div>
+  <div class="fb-line"></div>
+  <div class="fb-label">n8n trừ KL_Ton từng Mã B đã dùng · Cập nhật KL_Da_Dung_Kg · Nếu KL_Ton = 0 → "Đã dùng hết"</div>
+</div>
+<!-- Filtered sub-flow C -->
+<div class="filter-row">
+  <div class="filter-branch-wrap">
+    <div class="filter-vline" style="background:#f09080"></div>
+    <div class="filter-hline" style="background:#f09080"></div>
+  </div>
+  <div class="filter-chain">
+    <div class="snode-filter" style="border-color:#f09080;background:#fff5f3">
+      <div class="filter-tag" style="background:#ffe8e4;color:#b02020">Bảng phụ · sync realtime</div>
+      <div class="snode-name" style="font-size:10.5px">Mã C đã cân bằng</div>
+      <div class="snode-desc">Filter: Trang_Thai_CBKL = "Đã cân bằng"<br>Hiển thị: Mã C · KL TP · Plot_IDs</div>
+      <div class="filter-used-in">↳ Dùng để chọn ở Bước D</div>
+    </div>
+    <div class="filter-arrow">
+      <div class="filter-arrow-line" style="background:repeating-linear-gradient(90deg,#f09080 0,#f09080 4px,transparent 4px,transparent 8px)"></div>
+      <div class="filter-arrow-label" style="color:#c03030">sync khi<br>CBKL hoàn tất</div>
+    </div>
+    <div class="snode-filter snode-filter-green">
+      <div class="filter-tag" style="background:#e4f7ee;color:#1a6020">Bảng tham chiếu · Base</div>
+      <div class="snode-name" style="font-size:10.5px">Custom Table Mã C</div>
+      <div class="snode-desc">Dùng trong form tạo Mã D<br>Chỉ chọn Mã C "Đã cân bằng"</div>
+    </div>
+  </div>
+</div>
+<div class="swim-divider"></div>
+
+<!-- ─── QUY TRÌNH 4: MÃ D ─── -->
+<div class="swim-group">Quy trình 4 — Nhập kho thành phẩm</div>
+<div class="swim-row">
+  <div class="swim-label">
+    <div class="swim-badge" style="background:#d85a30">D</div>
+    <div class="swim-title">Mã D<br>Thành phẩm</div>
+  </div>
+  <div class="swim-steps">
+    <div class="snode snode-form">
+      <div class="snode-icon">📦</div>
+      <div class="snode-tool">Base Service · Thủ kho</div>
+      <div class="snode-name">Bước 1: Tạo phiếu nhập kho</div>
+      <div class="snode-desc">Chỉ mở khi CBKL = "Đã cân bằng"<br>Ngày nhập · Vị trí kho<br><em style="color:#aaa">→ Sinh Mã D: TP-[Mã C]</em></div>
+    </div>
+    <div class="sarrow arr-gray">
+      <div class="sarrow-inner"><div class="sarrow-line"></div><div class="sarrow-head">›</div></div>
+      <div class="sarrow-label">tiếp theo</div>
+    </div>
+    <div class="snode snode-form">
+      <div class="snode-icon">🔗</div>
+      <div class="snode-tool">Base Service · Select</div>
+      <div class="snode-name">Bước 2: Chọn Mã C nguồn</div>
+      <div class="snode-desc">Chỉ hiện Mã C "Đã cân bằng"<br>Mã D · KL · Plot_IDs<br>tự kế thừa từ Mã C</div>
+    </div>
+    <div class="sarrow arr-gray">
+      <div class="sarrow-inner"><div class="sarrow-line"></div><div class="sarrow-head">›</div></div>
+      <div class="sarrow-label">submit</div>
+    </div>
+    <div class="snode snode-n8n">
+      <div class="snode-icon">⚙️</div>
+      <div class="snode-tool">n8n · Workflow 4</div>
+      <div class="snode-name">Copy &amp; tính toán</div>
+      <div class="snode-desc">Copy Plot_IDs từ Mã C<br>Cộng KL điều chỉnh nếu<br>output &lt; input &gt; 3%</div>
+    </div>
+    <div class="sarrow arr-gray">
+      <div class="sarrow-inner"><div class="sarrow-line"></div><div class="sarrow-head">›</div></div>
+      <div class="sarrow-label">tạo mới</div>
+    </div>
+    <div class="snode snode-table">
+      <div class="snode-icon">🗄️</div>
+      <div class="snode-tool">Base Table · Bảng Mã D</div>
+      <div class="snode-name">Lưu bản ghi Mã D</div>
+      <div class="snode-desc">KL_Nhap_Kho · Plot_IDs<br>PEFC Controlled Sources<br>Trạng thái: <strong style="color:#1a7a40">Còn tồn</strong></div>
+    </div>
+  </div>
+</div>
+<!-- Filtered sub-flow D -->
+<div class="filter-row">
+  <div class="filter-branch-wrap">
+    <div class="filter-vline" style="background:#f5b060"></div>
+    <div class="filter-hline" style="background:#f5b060"></div>
+  </div>
+  <div class="filter-chain">
+    <div class="snode-filter" style="border-color:#f5b060;background:#fff8f0">
+      <div class="filter-tag" style="background:#fff0d0;color:#a06000">Bảng phụ · sync realtime</div>
+      <div class="snode-name" style="font-size:10.5px">Mã D còn tồn kho</div>
+      <div class="snode-desc">Filter: Trang_Thai = "Còn tồn"<br>Hiển thị: Mã D · Loại SP · KL_Ton · Plot_IDs</div>
+      <div class="filter-used-in">↳ Dùng để chọn ở Bước XK</div>
+    </div>
+    <div class="filter-arrow">
+      <div class="filter-arrow-line" style="background:repeating-linear-gradient(90deg,#f5b060 0,#f5b060 4px,transparent 4px,transparent 8px)"></div>
+      <div class="filter-arrow-label" style="color:#d07010">sync khi<br>KL_Ton thay đổi</div>
+    </div>
+    <div class="snode-filter snode-filter-green">
+      <div class="filter-tag" style="background:#e4f7ee;color:#1a6020">Bảng tham chiếu · Base</div>
+      <div class="snode-name" style="font-size:10.5px">Custom Table Mã D</div>
+      <div class="snode-desc">Dùng trong form Xuất kho<br>Chỉ chọn Mã D "Còn tồn"</div>
+    </div>
+  </div>
+</div>
+<div class="swim-divider"></div>
+
+<!-- ─── QUY TRÌNH 5: XUẤT KHO ─── -->
+<div class="swim-group">Quy trình 5 — Xuất kho thành phẩm (EUDR / PEFC)</div>
+<div class="swim-row">
+  <div class="swim-label">
+    <div class="swim-badge" style="background:#ba7517;font-size:9px">XK</div>
+    <div class="swim-title">Xuất kho<br>EUDR/PEFC</div>
+  </div>
+  <div class="swim-steps">
+    <div class="snode snode-form">
+      <div class="snode-icon">📄</div>
+      <div class="snode-tool">Base Service · Thủ kho + KD</div>
+      <div class="snode-name">Bước 1: Tạo phiếu xuất kho</div>
+      <div class="snode-desc">STT → Mã XK: XK_XXX<br>Khách hàng · Số đơn hàng<br>Mã DDS EUDR · Mã CoC PEFC</div>
+    </div>
+    <div class="sarrow arr-gray">
+      <div class="sarrow-inner"><div class="sarrow-line"></div><div class="sarrow-head">›</div></div>
+      <div class="sarrow-label">tiếp theo</div>
+    </div>
+    <div class="snode snode-form">
+      <div class="snode-icon">🔍</div>
+      <div class="snode-tool">Base Service · Custom table</div>
+      <div class="snode-name">Bước 2: Chọn Mã D + KL xuất</div>
+      <div class="snode-desc">Chỉ hiện Mã D "Còn tồn"<br>Điền KL xuất từng lô<br>Có thể xuất một phần lô</div>
+    </div>
+    <div class="sarrow arr-gray">
+      <div class="sarrow-inner"><div class="sarrow-line"></div><div class="sarrow-head">›</div></div>
+      <div class="sarrow-label">submit</div>
+    </div>
+    <div class="snode snode-n8n">
+      <div class="snode-icon">⚙️</div>
+      <div class="snode-tool">n8n · Workflow 5</div>
+      <div class="snode-name">Tổng hợp xuất kho</div>
+      <div class="snode-desc">Tổng KL_Xuat từ Mapping D→XK<br>Gộp Plot_IDs từ tất cả Mã D<br>Trừ KL_Ton từng Mã D</div>
+    </div>
+    <div class="sarrow arr-gray">
+      <div class="sarrow-inner"><div class="sarrow-line"></div><div class="sarrow-head">›</div></div>
+      <div class="sarrow-label">tạo mới</div>
+    </div>
+    <div class="snode snode-table">
+      <div class="snode-icon">🗄️</div>
+      <div class="snode-tool">Base Table · Bảng Xuất Kho</div>
+      <div class="snode-name">Lưu bản ghi Mã XK</div>
+      <div class="snode-desc">KL_Tong_Xuat · Plot_IDs tổng hợp<br>Mã DDS EUDR · PEFC CoC<br>+ Mapping D→XK</div>
+    </div>
+  </div>
+</div>
+<!-- Feedback XK → D -->
+<div class="feedback-row" style="margin-bottom:12px">
+  <div class="fb-arrow-left">‹</div>
+  <div class="fb-line"></div>
+  <div class="fb-label">n8n trừ KL_Ton từng Mã D đã xuất · Nếu KL_Ton = 0 → Trang_Thai = "Đã xuất hết"</div>
 </div>
 
-<div class="mgrid" id="mgrid">
-<svg id="ov"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker></defs></svg>
-
-<!-- COL 0: STEP NUMBERS -->
-<div class="mcell step-num-col" style="padding:14px 4px;gap:0">
-  <div style="display:flex;flex-direction:column;height:100%;justify-content:space-around;align-items:center;gap:0;padding:4px 0">
-    <div class="step-bubble" style="background:#7c5cfc">1</div>
-    <div style="flex:1;display:flex;align-items:center;justify-content:center"><div style="width:1px;height:100%;background:#e0d4f5;min-height:20px"></div></div>
-    <div class="step-bubble" style="background:#7c5cfc">2</div>
-    <div style="flex:1;display:flex;align-items:center;justify-content:center"><div style="width:1px;height:100%;background:#e0d4f5;min-height:20px"></div></div>
-    <div class="step-bubble" style="background:#d85a30">3</div>
-    <div style="flex:1;display:flex;align-items:center;justify-content:center"><div style="width:1px;height:100%;background:#f0c8b0;min-height:20px"></div></div>
-    <div class="step-bubble" style="background:#e8a020">4</div>
-    <div style="flex:1;display:flex;align-items:center;justify-content:center"><div style="width:1px;height:100%;background:#f5d890;min-height:20px"></div></div>
-    <div class="step-bubble" style="background:#d85a30">5</div>
-    <div style="flex:1;display:flex;align-items:center;justify-content:center"><div style="width:1px;height:100%;background:#f0c8b0;min-height:20px"></div></div>
-    <div class="step-bubble" style="background:#ba7517">6</div>
-  </div>
-</div>
-
-<!-- COL 1: MÃ A -->
-<div class="mcell">
-  <div class="step-label">Quy trình 1</div>
-  <div class="bx" id="bx-a1" onclick="pick('a1')">
-    <div class="bn">Tạo phiếu cân giao nhận</div>
-    <div class="bt">Base Service · Nhân viên cân</div>
-    <div class="bs">Điền ngày + STT phiếu cân → ghép Mã A: YYYYMMDDXX</div>
-  </div>
-  <div class="step-divider"></div>
-  <div class="step-label">Bảng lưu trữ</div>
-  <div class="bx green" id="bx-ta" onclick="pick('ta')">
-    <div class="bn">Bảng Mã A</div>
-    <div class="bt">Base Table</div>
-    <div class="bs">15 cột · Trạng thái: Chờ gom lô</div>
-  </div>
-  <div class="n8n-box"><strong>n8n:</strong> Không cần — Service ghi thẳng vào Table</div>
-</div>
-
-<!-- COL 2: MÃ B -->
-<div class="mcell">
-  <div class="step-label">Quy trình 2 — Bước 1</div>
-  <div class="bx" id="bx-b1" onclick="pick('b1')">
-    <div class="bn">Tạo thông tin lô lưu trữ</div>
-    <div class="bt">Base Service · Quản lý kho</div>
-    <div class="bs">Điền năm (YY) + STT → ghép Mã B: B-YYXXXX</div>
-  </div>
-  <div class="step-label" style="margin-top:4px">Bước 2</div>
-  <div class="bx" id="bx-b2" onclick="pick('b2')">
-    <div class="bn">Chọn Mã A vào lô</div>
-    <div class="bt">Custom table · chỉ Mã A "Chờ gom lô"</div>
-    <div class="bs">Hiện KL quy khô tồn theo từng Mã A</div>
-  </div>
-  <div class="step-divider"></div>
-  <div class="step-label">Bảng lưu trữ</div>
-  <div class="bx green" id="bx-tb" onclick="pick('tb')">
-    <div class="bn">Bảng Mã B</div>
-    <div class="bt">Base Table</div>
-    <div class="bs">11 cột · Theo dõi KL tồn</div>
-  </div>
-  <div class="n8n-box"><strong>n8n:</strong> Cập nhật Mã A → "Đã gom", điền Ma_B_Gan_Vao</div>
-</div>
-
-<!-- COL 3: MÃ C + QT CBKL -->
-<div class="mcell">
-  <div class="step-label">Quy trình 3 — Bước 1</div>
-  <div class="bx red" id="bx-c1" onclick="pick('c1')">
-    <div class="bn">Tạo lệnh chế biến</div>
-    <div class="bt">Base Service · Quản lý SX</div>
-    <div class="bs">Điền ngày chế biến → ghép Mã C: CBYYMMDD</div>
-  </div>
-  <div class="step-label" style="margin-top:4px">Bước 2</div>
-  <div class="bx red" id="bx-c2" onclick="pick('c2')">
-    <div class="bn">Chọn Mã B + KL cần dùng</div>
-    <div class="bt">Custom table · chỉ Mã B "Còn tồn"</div>
-    <div class="bs">Điền KL từng lô, có thể lấy một phần</div>
-  </div>
-  <div class="step-label" style="margin-top:4px">Bước 3 — QT CBKL</div>
-  <div class="bx amber" id="bx-cbkl" onclick="pick('cbkl')">
-    <div class="bn">QT CBKL — Xác nhận kết quả</div>
-    <div class="bt">Nhân viên tự làm cân bằng ở ngoài trước</div>
-    <div class="bs">Chọn hướng xử lý: không cần CB hay cần CB</div>
-  </div>
-  <div class="step-label" style="margin-top:4px">Bước 4</div>
-  <div class="bx amber" id="bx-cbklb" onclick="pick('cbklb')">
-    <div class="bn">Điền thông tin điều chỉnh</div>
-    <div class="bt">Tùy hướng đã chọn ở Bước 3</div>
-    <div class="bs">Trạng thái QT CBKL → "Đã cân bằng"</div>
-  </div>
-  <div class="step-divider"></div>
-  <div class="step-label">Bảng lưu trữ</div>
-  <div class="bx green" id="bx-tc" onclick="pick('tc')">
-    <div class="bn">Bảng Mã C</div>
-    <div class="bt">Base Table</div>
-    <div class="bs">11 cột · Trạng thái QT CBKL</div>
-  </div>
-  <div class="bx gray" id="bx-tbc" onclick="pick('tbc')">
-    <div class="bn">Bảng Mapping B→C</div>
-    <div class="bt">Base Table · Join table</div>
-    <div class="bs">5 cột · KL chỉ định từng lô B</div>
-  </div>
-  <div class="n8n-box"><strong>n8n:</strong> Trừ KL_Ton Mã B · Tổng hợp Plot_IDs · Xử lý QT CBKL</div>
-</div>
-
-<!-- COL 4: MÃ D -->
-<div class="mcell">
-  <div class="step-label">Quy trình 4</div>
-  <div class="bx red" id="bx-d1" onclick="pick('d1')">
-    <div class="bn">Tạo phiếu nhập kho TP</div>
-    <div class="bt">Base Service · Thủ kho</div>
-    <div class="bs">Chỉ mở khi QT CBKL = "Đã cân bằng"</div>
-  </div>
-  <div style="font-size:10px;color:#aaa;padding:4px 2px;text-align:center">↓ Hầu hết tự động</div>
-  <div class="bx amber" id="bx-d2" onclick="pick('d2')">
-    <div class="bn">Chọn Mã C nguồn</div>
-    <div class="bt">Select · chỉ Mã C "Đã cân bằng"</div>
-    <div class="bs">Mã D, KL, Plot_IDs tự kế thừa từ Mã C</div>
-  </div>
-  <div class="step-divider"></div>
-  <div class="step-label">Bảng lưu trữ</div>
-  <div class="bx green" id="bx-td" onclick="pick('td')">
-    <div class="bn">Bảng Mã D</div>
-    <div class="bt">Base Table</div>
-    <div class="bs">12 cột · Theo dõi KL tồn TP</div>
-  </div>
-  <div class="n8n-box"><strong>n8n:</strong> Copy Plot_IDs từ C · Cộng KL điều chỉnh QT CBKL nếu output &lt; input &gt; 3%</div>
-</div>
-
-<!-- COL 5: XUẤT KHO -->
-<div class="mcell">
-  <div class="step-label">Quy trình 5 — Bước 1</div>
-  <div class="bx amber" id="bx-xk1" onclick="pick('xk1')">
-    <div class="bn">Tạo phiếu xuất kho</div>
-    <div class="bt">Base Service · Thủ kho + KD</div>
-    <div class="bs">Điền STT → ghép Mã XK: XK_XXX · Khách hàng, đơn hàng, DDS EUDR</div>
-  </div>
-  <div class="step-label" style="margin-top:4px">Bước 2</div>
-  <div class="bx amber" id="bx-xk2" onclick="pick('xk2')">
-    <div class="bn">Chọn Mã D + KL xuất</div>
-    <div class="bt">Custom table · chỉ Mã D "Còn tồn"</div>
-    <div class="bs">Điền KL xuất từng lô D · Có thể xuất một phần</div>
-  </div>
-  <div class="step-divider"></div>
-  <div class="step-label">Bảng lưu trữ</div>
-  <div class="bx green" id="bx-txk" onclick="pick('txk')">
-    <div class="bn">Bảng Xuất Kho</div>
-    <div class="bt">Base Table</div>
-    <div class="bs">14 cột · Plot_IDs tổng hợp</div>
-  </div>
-  <div class="bx gray" id="bx-tdxk" onclick="pick('tdxk')">
-    <div class="bn">Bảng Mapping D→XK</div>
-    <div class="bt">Base Table · Join table</div>
-    <div class="bs">5 cột · KL xuất từng lô D</div>
-  </div>
-  <div class="n8n-box"><strong>n8n:</strong> Trừ KL_Ton Mã D · Tổng hợp Plot_IDs cho lô hàng xuất</div>
-</div>
-</div><!-- /mgrid -->
+</div><!-- /flow-wrap -->
 
 <!-- TRUY XUẤT NGƯỢC -->
 <div style="background:#f0faf5;border-top:1.5px dashed #80c880;padding:10px 20px;display:flex;align-items:center;gap:12px">
-  <span style="font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#1a9e6c;background:#d0f2e4;padding:2px 8px;border-radius:10px;flex-shrink:0">Truy xuất ngược</span>
+  <span style="font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#1a9e6c;background:#d0f2e4;padding:2px 8px;border-radius:10px;flex-shrink:0">🔍 Truy xuất ngược</span>
   <span style="font-size:11px;color:#1a6040">Nhập <strong>Mã XK</strong> hoặc <strong>Mã D</strong> → tra ngược qua <strong>Mapping D→XK → Mã D → Mã C → Mapping B→C → Mã B → Mã A → Plot_ID</strong> → hiện toàn bộ chuỗi hành trình sản phẩm kèm tọa độ GPS lô đất gốc</span>
   <span style="margin-left:auto;font-size:10px;color:#aaa;white-space:nowrap">PEFC CoC · EUDR DDS</span>
 </div>
 
+<!-- LEGEND -->
 <div class="legend">
-  <span style="font-size:10px;font-weight:700;color:#aaa;letter-spacing:.08em;text-transform:uppercase">Chú thích</span>
-  <div class="leg-item"><span style="width:10px;height:10px;border-radius:50%;background:#7c5cfc;display:inline-block"></span>Quy trình Mã A &amp; B</div>
-  <div class="leg-item"><span style="width:10px;height:10px;border-radius:50%;background:#d85a30;display:inline-block"></span>Quy trình Mã C &amp; D</div>
-  <div class="leg-item"><span style="width:10px;height:10px;border-radius:50%;background:#ba7517;display:inline-block"></span>Quy trình Xuất Kho</div>
-  <div class="leg-item"><span style="padding:1px 6px;border:1px solid #c8a8f8;border-radius:3px;font-size:9px;font-weight:700;color:#5830d8;background:#ede6ff">Tím</span>Nhập liệu thủ công</div>
-  <div class="leg-item"><span style="padding:1px 6px;border:1px solid #f5c060;border-radius:3px;font-size:9px;font-weight:700;color:#a06000;background:#fffcf0">Vàng</span>QT CBKL &amp; xác nhận</div>
-  <div class="leg-item"><span style="padding:1px 6px;border:1px solid #80c880;border-radius:3px;font-size:9px;font-weight:700;color:#1a6020;background:#f4fbf0">Xanh</span>Bảng Base Table</div>
-  <span style="margin-left:auto;font-size:10px;color:#bbb;font-style:italic">Click vào các ô để xem chi tiết</span>
-</div>
-
-<!-- DRAWER -->
-<div class="drawer" id="drawer">
-  <div class="dhead">
-    <div class="dbadge" id="db"></div>
-    <div><div class="dname" id="dn"></div><div class="dtech" id="dt"></div></div>
-    <div class="dclose" onclick="closeDrawer()">✕</div>
-  </div>
-  <div class="dbody" id="dd"></div>
+  <span style="font-size:10px;font-weight:700;color:#aaa;letter-spacing:.08em;text-transform:uppercase">Chú thích màu</span>
+  <div class="leg-item"><div class="leg-dot" style="background:#90b8f0;border-radius:3px"></div>Base Service / form nhập liệu</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#5cb85c;border-radius:3px"></div>Google Sheet staging</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#f5a623;border-radius:3px"></div>n8n automation</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#2a8a40;border-radius:3px"></div>Base Table (lưu trữ)</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#c8a8f8;border:1px dashed #b090e8;border-radius:3px"></div>Bảng phụ filtered</div>
+  <div class="leg-item"><span style="font-size:10px;color:#1a9e6c">‹── dashed</span>&nbsp;Update ngược / Feedback</div>
+  <span style="margin-left:auto;font-size:10px;color:#bbb;font-style:italic">Cùng màu = cùng loại công cụ, dù ở quy trình nào</span>
 </div>
 
 </div><!-- /card -->
 </div><!-- /tab-flow -->
-
 <!-- ══════════════ TAB 2: BẢNG ══════════════ -->
 <div class="tabpage" id="tab-tables">
 <div class="dp-page">
